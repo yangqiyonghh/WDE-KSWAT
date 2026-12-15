@@ -62,3 +62,4 @@ test_project/output.hru
 test_project/output.rch
 test_project/output.sub
 /src
+test_project/src/
