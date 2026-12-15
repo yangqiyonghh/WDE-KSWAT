@@ -61,9 +61,9 @@
         peakr = peakr * sub_km(iwave) / 3.6                              !! m^3/s
       else
         !! HRU sediment calculations
-        altc = 1. - Expo(2. * tconc(j) * Log(1. - al5))!公式2-38
+        altc = 1. - Expo(2. * tconc(j) * Log(1. - al5))
         peakr = altc * qday / tconc(j)           !! mm/h
-        peakr = peakr * hru_km(j) / 3.6          !! m^3/s公式2-39
+        peakr = peakr * hru_km(j) / 3.6          !! m^3/s
       end if
 
       return

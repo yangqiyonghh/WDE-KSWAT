@@ -190,10 +190,10 @@
       if (sedpst_act(irch) <= 1.e-6) sedpst_act(irch) = 0.030
 
 !!  set default values for mike van liew
-      if (bc1(irch) <= 0.) bc1(irch) = 0.1
-      if (bc2(irch) <= 0.) bc2(irch) = 0.1
-      if (bc3(irch) <= 0.) bc3(irch) = 0.02
-      if (bc4(irch) <= 0.) bc4(irch) = 0.35
+      if (bc1(irch) <= 0.) bc1(irch) = bc1_bsn
+      if (bc2(irch) <= 0.) bc2(irch) = bc2_bsn
+      if (bc3(irch) <= 0.) bc3(irch) = bc3_bsn
+      if (bc4(irch) <= 0.) bc4(irch) = bc4_bsn
 !!  set default values for mike van liew
 
 !! change units from day to hour if hourly routing is performed

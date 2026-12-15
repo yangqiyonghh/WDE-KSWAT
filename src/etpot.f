@@ -9,11 +9,11 @@
 !!    name       |units          |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    laiday(:)  |m**2/m**2      |leaf area index
-!!    albday     |none           |albedo for the day in HRUHRU当天的反照率
-!!    cht(:)     |m              |canopy height冠层高度
+!!    albday     |none           |albedo for the day in HRU
+!!    cht(:)     |m              |canopy height
 !!    co2(:)     |ppmv           |CO2 concentration
 !!    gsi(:)     |m/s            |maximum stomatal conductance
-!!    hru_ra(:)  |MJ/m^2         |solar radiation for the day in HRUHRU当天的太阳辐射
+!!    hru_ra(:)  |MJ/m^2         |solar radiation for the day in HRU
 !!    hru_rmx(:) |MJ/m^2         |maximum possible radiation for the day in HRU
 !!    hru_sub(:) |none           |subbasin in which HRU is located
 !!    icr(:)     |none           |sequence number of crop grown within the
@@ -31,7 +31,7 @@
 !!    nro(:)     |none           |sequence number of year in rotation
 !!    petmeas    |mm H2O         |potential ET value read in for day
 !!    rhd(:)     |none           |relative humidity for the day in HRU
-!!    sno_hru(:) |mm H2O         |amount of water in snow in HRU on current day当天HRU的雪中水量
+!!    sno_hru(:) |mm H2O         |amount of water in snow in HRU on current day
 !!    sub_elev(:)|m              |elevation of HRU
 !!    tmn(:)     |deg C          |minimum air temperature on current day in HRU
 !!    tmpav(:)   |deg C          |average air temperature on current day in HRU
@@ -45,11 +45,11 @@
 !!    ~ ~ ~ OUTGOING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-!!    ep_max      |mm H2O        |maximum amount of transpiration (plant et) HRU中当天可能发生的最大蒸腾量（植物et）
+!!    ep_max      |mm H2O        |maximum amount of transpiration (plant et) 
 !!                               |that can occur on current day in HRU
-!!    pet_day     |mm H2O        |potential evapotranspiration on current day inHRU当天的潜在蒸散量
+!!    pet_day     |mm H2O        |potential evapotranspiration on current day in
 !!                               |HRU
-!!    vpd         |kPa           |vapor pressure deficitpor压力不足
+!!    vpd         |kPa           |vapor pressure deficit
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ LOCAL DEFINITIONS ~ ~ ~
@@ -61,20 +61,20 @@
 !!                               |temperature curve
 !!    ea          |kPa           |saturated vapor pressure
 !!    ed          |kPa           |actual vapor pressure
-!!    fvpd        |kPa           |amount of vapro pressure deficit over vapro压力不足量超过阈值
+!!    fvpd        |kPa           |amount of vapro pressure deficit over 
 !!                               |threshold value
 !!    gma         |kPa/deg C     |psychrometric constant
 !!    j           |none          |HRU number
 !!    pb          |kPa           |mean atmospheric pressure
 !!    pet_alpha  |none           |alpha factor in Priestley-Taylor PET equation
-!!    ralb        |MJ/m2         |net incoming radiation for PETPET净入射辐射
+!!    ralb        |MJ/m2         |net incoming radiation for PET
 !!    ralb1       |MJ/m2         |net incoming radiation
 !!    ramm        |MJ/m2         |extraterrestrial radiation
 !!    rbo         |none          |net emissivity
 !!    rc          |s/m           |canopy resistance
 !!    rho         |MJ/(m3*kPa)   |K1*0.622*xl*rho/pb
-!!    rn          |MJ/m2         |net radiation净辐射
-!!    rn_pet      |MJ/m2         |net radiation for continuous crop cover连续作物覆盖的净辐射
+!!    rn          |MJ/m2         |net radiation
+!!    rn_pet      |MJ/m2         |net radiation for continuous crop cover
 !!    rout        |MJ/m2         |outgoing radiation
 !!    rto         |none          |cloud cover factor
 !!    rv          |s/m           |aerodynamic resistance to sensible heat and
@@ -85,7 +85,7 @@
 !!    xx          |kPa           |difference between vpd and vpthreshold
 !!    zom         |cm            |roughness length for momentum transfer
 !!    zov         |cm            |roughness length for vapor transfer
-!!    zz          |cm            |height at which wind speed is determined确定风速的高度
+!!    zz          |cm            |height at which wind speed is determined
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ SUBROUTINES/FUNCTIONS CALLED ~ ~ ~
@@ -107,173 +107,177 @@
 
       tk = 0.
       tk = tmpav(j) + 273.15
-	
-      !! 计算平均大气压
+
+      !! calculate mean barometric pressure
       pb = 0.
       pb = 101.3 - sub_elev(hru_sub(j)) *                               
-     &                       (0.01152 - 0.544e-6 * sub_elev(hru_sub(j)))!式子1-51
+     &                       (0.01152 - 0.544e-6 * sub_elev(hru_sub(j)))
 
-      !!计算蒸发潜热
+      !! calculate latent heat of vaporization
       xl = 0.
-      xl = 2.501 - 2.361e-3 * tmpav(j)!式子1-49
+      xl = 2.501 - 2.361e-3 * tmpav(j)
 
-      !! 计算湿度常数
+      !! calculate psychrometric constant
       gma = 0.
-      gma = 1.013e-3 * pb / (0.622 * xl)!式子1-50
+      gma = 1.013e-3 * pb / (0.622 * xl)
 
-!计算饱和蒸汽压、实际蒸汽压和蒸汽压不足
+      !! calculate saturation vapor pressure, actual vapor pressure and
+      !! vapor pressure deficit
       ea = 0.
       ed = 0.
       vpd = 0.
       ea = Ee(tmpav(j))
-      ed = ea * rhd(j)!式子1-46
-      vpd = ea - ed!式子1-48
+      ed = ea * rhd(j)
+      vpd = ea - ed
 
-      !!计算饱和蒸汽压力曲线的斜率
+      !!calculate the slope of the saturation vapor pressure curve
       dlt = 0.
-      dlt = 4098. * ea / (tmpav(j) + 237.3)**2!式子1-47
+      dlt = 4098. * ea / (tmpav(j) + 237.3)**2
 	
 
 
-!! 确定电位ET
+!! DETERMINE POTENTIAL ET
 
       select case (ipet)
 
-       case (0)   !! 普里斯特利-泰勒潜在蒸散发法
+       case (0)   !! PRIESTLEY-TAYLOR POTENTIAL EVAPOTRANSPIRATION METHOD
      
-!! 净辐射计算PET的净短波辐射
+       !! net radiation
+         !! calculate net short-wave radiation for PET
           ralb = 0.
           if (sno_hru(j) <= .5) then
             ralb = hru_ra(j) * (1.0 - 0.23)
           else
-            ralb = hru_ra(j) * (1.0 - 0.8)!式子1-19，19页
+            ralb = hru_ra(j) * (1.0 - 0.8)
           end if
 
-        !! 计算长波净辐射
+        !! calculate net long-wave radiation
 
-          !! SWAT手册中的净发射率方程2.2.20
+          !! net emissivity  equation 2.2.20 in SWAT manual
           rbo = 0.
-          rbo = -(0.34 - 0.139 * Sqrt(ed))!式子1-28
+          rbo = -(0.34 - 0.139 * Sqrt(ed))
 
-          !! 云量因子方程2.2.19
+          !! cloud cover factor equation 2.2.19
           rto = 0.
             if (hru_rmx(j) < 1.e-4) then
 		    rto = 0.
             else
-              rto = 0.9 * (hru_ra(j) / hru_rmx(j)) + 0.1!式子1-28
+              rto = 0.9 * (hru_ra(j) / hru_rmx(j)) + 0.1
             end if
 
-          !! 长波净辐射方程2.2.21
+          !! net long-wave radiation equation 2.2.21
           rout = 0.
-          rout = rbo * rto * 4.9e-9 * (tk**4)!式子1-28
+          rout = rbo * rto * 4.9e-9 * (tk**4)
 
-          !! 计算净辐射
+          !! calculate net radiation
           rn_pet = 0.
-          rn_pet = ralb + rout!式子1-18
-       !! 净辐射
+          rn_pet = ralb + rout
+       !! net radiation
 
           pet_alpha = 1.28
           pet_day = pet_alpha * (dlt / (dlt + gma)) * rn_pet / xl
           pet_day = Max(0., pet_day)
 
 
-       case (1)   !! 彭曼蒙特潜在蒸散发法
+       case (1)   !! PENMAN-MONTEITH POTENTIAL EVAPOTRANSPIRATION METHOD
 
-       !! 净辐射
-         !! 计算PET的净短波辐射
+       !! net radiation
+         !! calculate net short-wave radiation for PET
           ralb = 0.
-          if (sno_hru(j) <= .5) then!式子1-19，19页
-            ralb = hru_ra(j) * (1.0 - 0.23) !式子1-18
+          if (sno_hru(j) <= .5) then
+            ralb = hru_ra(j) * (1.0 - 0.23) 
           else
             ralb = hru_ra(j) * (1.0 - 0.8) 
           end if
-         !! 计算最大工厂ET的净短波辐射
+         !! calculate net short-wave radiation for max plant ET
           ralb1 = 0.
-          ralb1 = hru_ra(j) * (1.0 - albday) !1-18
+          ralb1 = hru_ra(j) * (1.0 - albday) 
 
-!! 计算SWAT手册中的净长波辐射净发射率方程2.2.20
+         !! calculate net long-wave radiation
+          !! net emissivity  equation 2.2.20 in SWAT manual
           rbo = 0.
-          rbo = -(0.34 - 0.139 * Sqrt(ed))!式子1-28
+          rbo = -(0.34 - 0.139 * Sqrt(ed))
 
-          !! 云量因子方程2.2.19
+          !! cloud cover factor equation 2.2.19
           rto = 0.
             if (hru_rmx(j) < 1.e-4) then
 		    rto = 0.
             else
-              rto = 0.9 * (hru_ra(j) / hru_rmx(j)) + 0.1!式子1-28
+              rto = 0.9 * (hru_ra(j) / hru_rmx(j)) + 0.1
             end if
 
-          !!长波净辐射方程2.2.21
+          !! net long-wave radiation equation 2.2.21
           rout = 0.
-          rout = rbo * rto * 4.9e-9 * (tk**4)!式子1-28!式子1-24
+          rout = rbo * rto * 4.9e-9 * (tk**4)
 
-          !!计算净辐射
+          !! calculate net radiation
           rn = 0.
           rn_pet = 0.
           rn = ralb1 + rout
           rn_pet = ralb + rout
-       !! 净辐射
+       !! net radiation
 
           rho = 0.
-          rho = 1710. - 6.85 * tmpav(j)!式子2-71
+          rho = 1710. - 6.85 * tmpav(j)
 
           if (u10(j) < 0.01) u10(j) = 0.01
 
-        !! 潜在ET：40厘米高的参考作物苜蓿
+        !! potential ET: reference crop alfalfa at 40 cm height
            rv = 0.
            rc = 0.
-           rv = 114. / (u10(j) * (170./1000.)**0.2)!式子2-72
-           rc = 49. / (1.4 - 0.4 * co2(hru_sub(j)) / 330.)!式子2-74
+           rv = 114. / (u10(j) * (170./1000.)**0.2)
+           rc = 49. / (1.4 - 0.4 * co2(hru_sub(j)) / 330.)
            pet_day = (dlt * rn_pet + gma * rho * vpd / rv) /            
-     &                               (xl * (dlt + gma * (1. + rc / rv)))!式子2-54
+     &                               (xl * (dlt + gma * (1. + rc / rv)))
 
            pet_day = Max(0., pet_day)
  
-        !! 最大装置ET
-          if (igro(j) <= 0) then!判断是否有植被
+        !! maximum plant ET
+          if (igro(j) <= 0) then
             ep_max = 0.0
           else
-!确定风速和风速测量高度，如有必要，调整至雨棚上方100厘米（1米）
+            !! determine wind speed and height of wind speed measurement
+            !! adjust to 100 cm (1 m) above canopy if necessary
             uzz = 0.
             zz = 0.
-            if (cht(j) <= 1.0) then!冠层高度<1M
-              zz = 170.0!确定风速的高度24页
+            if (cht(j) <= 1.0) then
+              zz = 170.0
             else
-              zz = cht(j) * 100. + 100.!式子1-42
+              zz = cht(j) * 100. + 100.
             end if
-            uzz = u10(j) * (zz/1000.)**0.2!式子1-43
+            uzz = u10(j) * (zz/1000.)**0.2
 
-            !! 计算冠层高度（cm）
+            !! calculate canopy height in cm
             chz = 0.
             if (cht(j) < 0.01) then
-              chz = 1.!植被高度cm
+              chz = 1.
             else
               chz = cht(j) * 100.
             end if
 
-            !!计算动量传递的粗糙度长度
+            !! calculate roughness length for momentum transfer
             zom = 0.
             if (chz <= 200.) then
-              zom = 0.123 * chz!式子2-56
+              zom = 0.123 * chz
             else
-              zom = 0.058 * chz**1.19!式子2-57
+              zom = 0.058 * chz**1.19
             end if
  
-            !! calculate roughness length for vapor transfer计算蒸汽传输的粗糙度长度
+            !! calculate roughness length for vapor transfer
             zov = 0.
             zov = 0.1 * zom
 
-            !! calculate zero-plane displacement of wind profile计算风廓线的零平面位移
+            !! calculate zero-plane displacement of wind profile
             d = 0.
             d = 0.667 * chz
 
-            !! calculate aerodynamic resistance计算空气动力学阻力
-            rv = Log((zz - d) / zom) * Log((zz - d) / zov)!式子2-55
-            rv = rv / ((0.41)**2 * uzz)!式子2-55
+            !! calculate aerodynamic resistance
+            rv = Log((zz - d) / zom) * Log((zz - d) / zov)
+            rv = rv / ((0.41)**2 * uzz)
 
             !! adjust stomatal conductivity for low vapor pressure
             !! this adjustment will lower maximum plant ET for plants
-            !! sensitive to very low vapor pressure!! 调节气孔导度以适应低蒸气压这种调节将降低对极低蒸气压敏感的植物的最大ET
+            !! sensitive to very low vapor pressure
             xx = 0.
             fvpd = 0.
             xx = vpd - 1.
@@ -285,14 +289,14 @@
             gsi_adj = gsi(idplt(j)) * fvpd
             
             if (gsi_adj > 1.e-6) then
-            !! calculate canopy resistance计算冠层阻力
-            rc = 1. / gsi_adj                    !single leaf resistance单叶片阻力
+            !! calculate canopy resistance
+            rc = 1. / gsi_adj                    !single leaf resistance
             rc = rc / (0.5 * (laiday(j) + 0.01)                         
-     &                           * (1.4 - 0.4 * co2(hru_sub(j)) / 330.))!式子2-66，2-67
+     &                           * (1.4 - 0.4 * co2(hru_sub(j)) / 330.))
 
-            !! calculate maximum plant ET计算最大PET
+            !! calculate maximum plant ET
             ep_max = (dlt * rn + gma * rho * vpd / rv) /                
-     &                               (xl * (dlt + gma * (1. + rc / rv)))!式子2-54
+     &                               (xl * (dlt + gma * (1. + rc / rv)))
             if (ep_max < 0.) ep_max = 0.
             ep_max = Min(ep_max, pet_day)
             else
@@ -300,14 +304,11 @@
             end if
           end if
        
-       case (2)   !! HARGREAVES POTENTIAL EVAPOTRANSPIRATION METHOD哈格里夫斯潜在蒸散发法
+       case (2)   !! HARGREAVES POTENTIAL EVAPOTRANSPIRATION METHOD
 
         !! extraterrestrial radiation
         !! 37.59 is coefficient in equation 2.2.6 !!extraterrestrial
         !! 30.00 is coefficient in equation 2.2.7 !!max at surface
-		!! 地外辐射
-!! 37.59是方程2.2.6中的系数！！外星的
-!! 30.00是方程2.2.7中的系数！！表面最大值
         ramm = 0.
         ramm = hru_rmx(j) * 37.59 / 30. 
 
@@ -318,7 +319,7 @@
         else
           pet_day = 0.
         endif
-          
+      
        case (3)  !! READ IN PET VALUES
         pet_day = petmeas
   

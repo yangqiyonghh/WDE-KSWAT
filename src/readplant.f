@@ -257,7 +257,7 @@
 
         !! set default value
         if (ext_coef(ic) < 1.e-6) ext_coef(ic) = 0.65
-        if (rsdco_pl(ic) < 1.e-6) rsdco_pl(ic) = 0.05
+        if (rsdco_pl(ic) < 1.e-6) rsdco_pl(ic) = rsdco
         if (usle_c <= 0.0) usle_c = 0.0
         if (usle_c >= 1.0) usle_c = 1.0
         if (blai(ic) <= 0.0) blai(ic) = 0.0

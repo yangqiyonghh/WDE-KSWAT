@@ -1,4 +1,4 @@
-       subroutine snom
+      subroutine snom
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine predicts daily snom melt when the average air
@@ -208,7 +208,6 @@
           if (snomlt < 0.) snomlt = 0.
           if (snomlt > sno_hru(j)) snomlt = sno_hru(j)
           sno_hru(j) = sno_hru(j) - snomlt
-
           precipday = precipday + snomlt
           if (nstep > 0) then
             do ii = 1, nstep
@@ -219,8 +218,6 @@
         else
           snomlt = 0.
         end if
-        end if
-
-
+      end if
       return
       end

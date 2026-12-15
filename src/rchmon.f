@@ -193,17 +193,15 @@
         pdvar(44) = rchmono(9,j) + rchmono(18,j)                        !! Total P
  !! added NO3 Concentration to output.rch (for daily only) gsm 10/26/2011
  
-             
+ 
         if (ipdvar(1) > 0) then
           do ii = 1, itotr
             pdvr(ii) = pdvar(ipdvar(ii))
-            if (ipdvar(ii)==8)pdvr(ii) =submono(6,j)
           end do
 
           if (iscen == 1 .and. isproj == 0) then
-
           write (7,5000) j, subgis(j), mo_chk, rch_dakm(j),           
-     &                                    (pdvr(ii), ii = 1, itotr)          
+     &                                    (pdvr(ii), ii = 1, itotr)
           else if (isproj == 1) then
           write (20,5000) j, subgis(j), mo_chk, rch_dakm(j),            
      &                                    (pdvr(ii), ii = 1, itotr)

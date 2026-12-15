@@ -78,7 +78,7 @@
       !! the eccentricity of the orbit
       !! equation 2.1.1 in SWAT manual
       dd = 0.
-      dd = 1.0 + 0.033 * Cos(Real(iida) / 58.09)!式子1-1
+      dd = 1.0 + 0.033 * Cos(Real(iida) / 58.09)
 
       !!daylength = 2 * Acos(-Tan(sd) * Tan(lat)) / omega
       !!where the angular velocity of the earth's rotation, omega, is equal
@@ -103,7 +103,7 @@
       yc = 0.
       ys = latsin(hru_sub(j)) * Sin(sd)
       yc = latcos(hru_sub(j)) * Cos(sd)
-      hru_rmx(j) = 30. * dd * (h * ys + yc * Sin(h))!式子1-13
+      hru_rmx(j) = 30. * dd * (h * ys + yc * Sin(h))
 
       !! Calculate fraction of radiation recieved during each hour in day
       !! this calculation assumes solar noon (when the angle between the

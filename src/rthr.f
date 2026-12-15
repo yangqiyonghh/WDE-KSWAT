@@ -1,4 +1,4 @@
-       subroutine rtdt
+      subroutine rtdt
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    This subroutine routes flow at any required time step through the reach 
@@ -10,7 +10,7 @@
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    ch_d(:)         |m             |average depth of main channel
 !!    ch_k(2,:)       |mm/hr         |effective hydraulic conductivity of
-!!                                   |main channel alluvium主河道冲积层的有效导水率
+!!                                   |main channel alluvium
 !!    ch_l2(:)        |km            |length of main channel
 !!    ch_n(2,:)       |none          |Manning's "n" value for the main channel
 !!    ch_s(2,:)       |m/m           |average slope of main channel
@@ -32,7 +32,7 @@
 !!                                   |bankfull depth
 !!    phi(6,:)        |m             |bottom width of main channel
 !!    rchstor(:)      |m^3 H2O       |water stored in reach
-!!    rnum1           |none          |fraction of overland flow地表径流的比例
+!!    rnum1           |none          |fraction of overland flow
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ OUTGOING VARIABLES ~ ~ ~
@@ -44,7 +44,7 @@
 !!    hhtime(:)   |hr            |flow travel time for time step
 !!    hrchwtr(:)  |m^3 H2O       |water stored in reach at beginning of time step
 !!    hrtevp(:)   |m^3 H2O       |evaporation losses for hour
-!!    hrttlc(:)    |m^3 H2O       |transmission losses for hour小时传输损耗
+!!    hrttlc(:)    |m^3 H2O       |transmission losses for hour
 !!    hrtwtr(:)   |m^3 H2O       |water leaving reach during time step
 !!    hsdti(:)    |m^3/s         |average flow rate during time step
 !!    rchdep      |m             |depth of flow on day
@@ -101,12 +101,12 @@
 
       do ii = 1, nstep
 
-        !! water entering reach during time step时间步长期间进水范围
+        !! water entering reach during time step
 
         wtrin = 0.
         wtrin = hhvaroute(2,inhyd,ii) * (1. - rnum1)
 
-        !! calculate volume of water in reach计算河段的水量
+        !! calculate volume of water in reach
 
         vol = 0.
         if (ii == 1) then
@@ -118,11 +118,11 @@
         end if
         vol = Max(vol,1.e-14) ! changed from e-4 to e-14 for urban modeing by J.Jeong 4/21/2008
 
-        !! calculate cross-sectional area of flow计算流量的横截面积
+        !! calculate cross-sectional area of flow
 
         hharea(ii) = vol / (ch_l2(jrch) * 1000.)
 
-        !! calculate depth of flow计算水流深度
+        !! calculate depth of flow
 
         c = 0.
         c = chside(jrch)
@@ -137,7 +137,7 @@
           hdepth(ii) = hdepth(ii) + ch_d(jrch)
         end if
 
-        !! 计算湿周
+        !! calculate wetted perimeter
 
         p = 0.
         if (hdepth(ii) <= ch_d(jrch)) then
@@ -147,22 +147,22 @@
      &     ch_w(2,jrch) + 2. * (hdepth(ii) - ch_d(jrch)) * Sqrt(17.)
         end if
 
-        !! 计算水力半径
+        !! calculate hydraulic radius
 
         rhy(ii) = 0.
         if (p > 0.01) then
-          rhy(ii) = hharea(ii) / p!式子7-6
+          rhy(ii) = hharea(ii) / p
         else
           rhy(ii) = 0.
         end if
 
-        !! 计算河段流速
+        !! calculate rate of flow in reach
 
         hsdti(ii) = Qman(hharea(ii),rhy(ii),ch_n(2,jrch),ch_s(2,jrch))
        
         if (hsdti(ii) > 0.) then
 
-          !! 计算行程时间
+          !! calculate travel time
 
           hhtime(ii) = ch_l2(jrch) * hharea(ii) / (3.6 * hsdti(ii))
           if (hhtime(ii) < 1.) then
@@ -171,7 +171,7 @@
             rttime = rttime + 1.
           end if
 
-          !! calculate volume of water leaving reach on day计算当天离开河段的水量
+          !! calculate volume of water leaving reach on day
 
           scoef = 0.
           scoef = 2. / (2. * hhtime(ii) + 1.)
@@ -180,7 +180,7 @@
           if (hrtwtr(ii) < 1.e-12) hrtwtr(ii) = 0.
 
 
-          !! calculate transmission losses计算传输损耗
+          !! calculate transmission losses
 
           hrttlc = 0.
           if (hhtime(ii) < 1.) then
@@ -195,7 +195,7 @@
           hrtevp = 0.
           if (hrtwtr(ii) > 0.) then
 
-            !! calculate width of channel at water level计算水位处的渠道宽度
+            !! calculate width of channel at water level
 
             topw = 0.
             if (hdepth(ii) <= ch_d(jrch)) then
@@ -218,7 +218,7 @@
             rtevp = rtevp + hrtevp(ii)
           end if
 
-          !! set volume of water in channel at end of hour设置小时结束时通道中的水量
+          !! set volume of water in channel at end of hour
 
           if (ii == 1) then
             hhstor(ii) = rchstor(jrch) + wtrin - hrtwtr(ii) - 
@@ -236,7 +236,7 @@
 
       end do                     !! end of sub-daily loop
 
-!! calculate amount of water in channel at end of day计算一天结束时河道中的水量
+!! calculate amount of water in channel at end of day
 
 !      if (hhstor(nstep) < 0.1.and.hrtwtr(ii-1)>0.) then
 !        hrtwtr(nstep) = hrtwtr(nstep) + hhstor(nstep)
@@ -244,17 +244,17 @@
 !      end if
       if (hrtwtr(nstep) < 0.) hrtwtr(nstep) = 0.
       
-!! calculation of daily average values日平均值的计算
+!! calculation of daily average values
 
-      !! set volume of water in reach at end of day一天结束时可达到的设定水量
+      !! set volume of water in reach at end of day
       rchstor(jrch) = hhstor(nstep)
-      !! calculate total amount of water leaving reach计算离开河段的总水量
+      !! calculate total amount of water leaving reach
       rtwtr = Sum(hrtwtr)
-      !! calculate average flow area计算平均流动面积
+      !! calculate average flow area
       rcharea = Sum (hharea) / nstep
-      !! calculate average flow depth计算平均流深
+      !! calculate average flow depth
       rchdep = Sum(hdepth) / nstep
-      !! calculate average flow rate计算平均流量
+      !! calculate average flow rate
       sdti = Sum(hsdti) / nstep
 
       return

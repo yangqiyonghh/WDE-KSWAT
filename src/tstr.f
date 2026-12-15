@@ -1,4 +1,4 @@
-       subroutine tstr
+      subroutine tstr
       
 !!     ~ ~ ~ PURPOSE ~ ~ ~
 !!     computes temperature stress for crop growth - strstmp
@@ -63,7 +63,7 @@
      &                                               (tgx + 1.e-6)) ** 2
 
         if (rto <= 200. .and. tgx > 0.) then
-          strstmp(j) = Exp(-0.1054 * rto)!式子5-79
+          strstmp(j) = Exp(-0.1054 * rto)
         else
           strstmp(j) = 0.
         end if

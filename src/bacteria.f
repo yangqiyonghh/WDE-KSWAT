@@ -7,7 +7,7 @@
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-!!    bactkdq     |none          |Bacteria partition coefficie nt.
+!!    bactkdq     |none          |Bacteria partition coefficient.
 !!                               |Partition coefficient for bacteria between
 !!                               |soluble and sorbed phase in surface runoff.
 !!    bactlp_plt(:)|# cfu/m^2    |less persistent bacteria on foliage
@@ -164,12 +164,12 @@
 !! compute bacteria wash off
       if (precipday >= 2.54) then
         xx = 0.
-        xx = 0.0 * bactp_plt(j)
+        xx = wof_p * bactp_plt(j)
         if (xx > bactp_plt(j)) xx = bactp_plt(j)
         bactpq(j) = bactpq(j) + xx
         bactp_plt(j) = bactp_plt(j) - xx
         xx = 0.
-        xx = 0.0 * bactlp_plt(j)
+        xx = wof_lp * bactlp_plt(j)
         if (xx > bactlp_plt(j)) xx = bactlp_plt(j)
         bactlpq(j) = bactlpq(j) + xx
         bactlp_plt(j) = bactlp_plt(j) - xx
@@ -177,14 +177,14 @@
    
 !! compute bacteria die-off and re-growth on foilage
       if (tmpav(j) > 1.e-6) then
-        bactp_plt(j) = bactp_plt(j) * Exp(-Theta(wp20p_plt,1.07,
-     &    tmpav(j))) - 0.0
+        bactp_plt(j) = bactp_plt(j) * Exp(-Theta(wp20p_plt,thbact,
+     &    tmpav(j))) - bactminp
         bactp_plt(j) = Max(0., bactp_plt(j))
-        if (bactp_plt(j) < 0.0) bactp_plt(j) = 0.
-        bactlp_plt(j) = bactlp_plt(j) * Exp(-Theta(wp20lp_plt,1.07,
-     &    tmpav(j))) - 0.0
+        if (bactp_plt(j) < bactminp) bactp_plt(j) = 0.
+        bactlp_plt(j) = bactlp_plt(j) * Exp(-Theta(wp20lp_plt,thbact,
+     &    tmpav(j))) - bactminlp
         bactlp_plt(j) = Max(0., bactlp_plt(j))
-        if (bactlp_plt(j) < 0.0) bactlp_plt(j) = 0.
+        if (bactlp_plt(j) < bactminlp) bactlp_plt(j) = 0.
       endif
 
 !! compute bacteria die-off and re-growth in surface soil layer
@@ -193,35 +193,35 @@
       bps = 0.
       blps = 0.
       bpq = bactpq(j)
-      bactpq(j) = bactpq(j) * Exp(-Theta(wpq20,1.07,tmpav(j))) -
-     &    0.0
+      bactpq(j) = bactpq(j) * Exp(-Theta(wpq20,thbact,tmpav(j))) -
+     &    bactminp
       bactpq(j) = Max(0., bactpq(j))
-      if (bactpq(j) < 0.0) bactpq(j) = 0.
+      if (bactpq(j) < bactminp) bactpq(j) = 0.
       blpq = bactlpq(j) 
-      bactlpq(j) = bactlpq(j) * Exp(-Theta(wlpq20,1.07,tmpav(j))) -
-     &    0.0
+      bactlpq(j) = bactlpq(j) * Exp(-Theta(wlpq20,thbact,tmpav(j))) -
+     &    bactminlp
       bactlpq(j) = Max(0., bactlpq(j))
-      if (bactlpq(j) < 0.0) bactlpq(j) = 0.
+      if (bactlpq(j) < bactminlp) bactlpq(j) = 0.
       bps = bactps(j)
-      bactps(j) = bactps(j) * Exp(-Theta(wps20,1.07,tmpav(j))) -
-     &    0.0
+      bactps(j) = bactps(j) * Exp(-Theta(wps20,thbact,tmpav(j))) -
+     &    bactminp
       bactps(j) = Max(0., bactps(j))
-      if (bactps(j) < 0.0) bactps(j) = 0.
+      if (bactps(j) < bactminp) bactps(j) = 0.
       blps = bactlps(j)
-      bactlps(j) = bactlps(j) * Exp(-Theta(wlps20,1.07,tmpav(j))) -
-     &    0.0
+      bactlps(j) = bactlps(j) * Exp(-Theta(wlps20,thbact,tmpav(j))) -
+     &    bactminlp
       bactlps(j) = Max(0., bactlps(j))
-      if (bactlps(j) < 0.0) bactlps(j) = 0.
+      if (bactlps(j) < bactminlp) bactlps(j) = 0.
 
 !! compute bacteria in the runoff
       bactrop = bactpq(j) * surfq(j) /                                  
-     &                        (sol_bd(1,j) * sol_z(1,j) * 75.)
+     &                        (sol_bd(1,j) * sol_z(1,j) * bactkdq)
       bactrop = Min(bactrop, bactpq(j))
       bactrop = Max(bactrop, 0.)
       bactpq(j) = bactpq(j) - bactrop
 
       bactrolp = bactlpq(j) * surfq(j) /                                
-     &                          (sol_bd(1,j) * sol_z(1,j) * 75.)
+     &                          (sol_bd(1,j) * sol_z(1,j) * bactkdq)
       bactrolp = Min(bactrolp, bactlpq(j))
       bactrolp = Max(bactrolp, 0.)
       bactlpq(j) = bactlpq(j) - bactrolp
@@ -246,13 +246,13 @@
 
 !! compute bacteria incorporated into the soil
       bactlchp = bactpq(j) * sol_prk(1,j) / ((conv_wt(1,j) / 1000.)     
-     &                                                       * 10.0)
+     &                                                       * bactmx)
       bactlchp = Min(bactlchp, bactpq(j))
       bactlchp = Max(bactlchp, 0.)
       bactpq(j) = bactpq(j) - bactlchp
 
       bactlchlp = bactlpq(j) * sol_prk(1,j) / ((conv_wt(1,j) / 1000.)   
-     &                                                       * 10.0)
+     &                                                       * bactmx)
       bactlchlp = Min(bactlchlp, bactlpq(j))
       bactlchlp = Max(bactlchlp, 0.)
       bactlpq(j) = bactlpq(j) - bactlchlp

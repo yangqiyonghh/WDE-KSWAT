@@ -135,7 +135,7 @@
 
         unmx = 0.
         uno3l = 0.
-        unmx = uno3d * (1. - Exp(-20 * gx / sol_rd)) / uobn
+        unmx = uno3d * (1. - Exp(-n_updis * gx / sol_rd)) / uobn
         uno3l = Min(unmx - nplnt(j), sol_no3(l,j))
         !uno3l = up_reduc * uno3l
         nplnt(j) = nplnt(j) + uno3l 

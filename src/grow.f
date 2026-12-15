@@ -3,7 +3,7 @@
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine adjusts plant biomass, leaf area index, and canopy height
 !!    taking into account the effect of water, temperature and nutrient stresses
-!!    on the plant这个子程序根据水分、温度和养分胁迫对植物的影响来调整植物生物量、叶面积指数和冠层高度
+!!    on the plant
 
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name        |units            |definition
@@ -63,7 +63,7 @@
 !!    pet_day     |mm H2O           |potential evapotranspiration on current day
 !!                                  |in HRU
 !!    phu_plt(:)  |heat units       |total number of heat units to bring plant
-!!                                  |to maturity使工厂成熟的热量单位总数
+!!                                  |to maturity
 !!    phuacc(:)   |none             |fraction of plant heat units accumulated
 !!    plt_et(:)   |mm H2O           |actual ET simulated during life of plant
 !!    plt_pet(:)  |mm H2O           |potential ET simulated during life of plant
@@ -110,13 +110,13 @@
 !!                               |HRU
 !!    laimxfr(:)  |
 !!    olai(:)     |
-!!    phuacc(:)   |none          |fraction of plant heat units accumulated工厂累计热量单位比例
+!!    phuacc(:)   |none          |fraction of plant heat units accumulated
 !!    plt_et(:)   |mm H2O        |actual ET simulated during life of plant
 !!    plt_pet(:)  |mm H2O        |potential ET simulated during life of plant
 !!    rsr1c(:)    |              |initial root to shoot ratio at beg of growing season
 !!    rsr2c(:)    |              |root to shoot ratio at end of growing season
 !!    rwt(:)      |none          |fraction of total plant biomass that is
-!!                               |in roots根中植物总生物量的比例
+!!                               |in roots
 !!    wshd_nstrs  |stress units  |average annual number of nitrogen stress
 !!                               |units in watershed
 !!    wshd_pstrs  |stress units  |average annual number of phosphorus stress
@@ -131,7 +131,7 @@
 !!    name        |units            |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    beadj       |(kg/ha)/(MJ/m**2)|radiation-use efficiency for a given CO2
-!!                                  |concentration给定CO2浓度下的辐射利用效率
+!!                                  |concentration
 !!    delg        |
 !!    deltalai    |
 !!    f           |none             |fraction of plant's maximum leaf area index
@@ -142,7 +142,7 @@
 !!    laimax      |none             |maximum leaf area index
 !!    par         |MJ/m^2           |photosynthetically active radiation
 !!    reg         |none             |stress factor that most limits plant growth
-!!                                  |on current day当前最能限制植物生长的胁迫因子
+!!                                  |on current day
 !!    ruedecl     |none             |decline in radiation use efficiency for the
 !!                                  |plant
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
@@ -163,11 +163,11 @@
       j = ihru
       rto = 1.
 
-        !! plant will not undergo stress if dormant植物在休眠时不会受到压力
+        !! plant will not undergo stress if dormant
         if (idorm(j) == 1) return
         idp = idplt(j)
-		
-        !! update accumulated heat units for the plant更新工厂的累计热量单位
+
+        !! update accumulated heat units for the plant
         delg = 0.
         if (phu_plt(j) > 0.1) then
           delg = (tmpav(j) - t_base(idp)) / phu_plt(j)
@@ -176,34 +176,33 @@
         phuacc(j) = phuacc(j) + delg  
 
 
-        !! if plant hasn't reached maturity如果植物还没有成熟
+        !! if plant hasn't reached maturity
         if (phuacc(j) <= 1.) then
 
-         !! compute temperature stress - strstmp(j)  计算机温度应力 
+         !! compute temperature stress - strstmp(j)   
           call tstr
 
          !! calculate optimal biomass
-			!计算最优生物量
-				!光合有效辐射计算
+
           !! calculate photosynthetically active radiation
           par = 0.
           par = .5 * hru_ra(j) * (1. - Exp(-ext_coef(idp) *             
      &          (laiday(j) + .05)))
 
-          !! adjust radiation-use efficiency for CO2调整二氧化碳的辐射利用效率
+          !! adjust radiation-use efficiency for CO2
           beadj = 0.
           if (co2(hru_sub(j)) > 330.) then
-            beadj = 100. * co2(hru_sub(j)) / (co2(hru_sub(j)) +      !式子5-12   
+            beadj = 100. * co2(hru_sub(j)) / (co2(hru_sub(j)) +         
      &              Exp(wac21(idp) - co2(hru_sub(j)) * wac22(idp)))     
           else
             beadj = bio_e(idp)
           end if
 
           !! adjust radiation-use efficiency for vapor pressure deficit
-          !!assumes vapor pressure threshold of 1.0 kPa假设蒸气压闯值为1.0 kPa，则调整蒸气压赤字的辐射使用效率
+          !!assumes vapor pressure threshold of 1.0 kPa
           if (vpd > 1.0) then
             ruedecl = 0.
-            ruedecl = vpd - 1.0!式子5-15
+            ruedecl = vpd - 1.0
             beadj = beadj - wavp(idp) * ruedecl
             beadj = Max(beadj, 0.27 * bio_e(idp))
           end if
@@ -213,26 +212,25 @@
 
           !! calculate plant uptake of nitrogen and phosphorus changed by cibin 02/15/12
 	    !! to make sure no plant N and P uptake under, temperature, water and aeration stress.
-		!! 计算植株氮磷吸收量随cibin 02/15/12的变化，以确保在温度、水分和通气胁迫下植株不吸收氮磷。
           reg = 0.
           reg = Min(strsw(j), strstmp(j), strsa(j))
           if (reg < 0.) reg = 0.
 
 	    if (reg > 0.) then
-            call nup!这个子程序计算植物的氮吸收量。
-            call npup!这个子程序计算植物对磷的吸收。
+            call nup
+            call npup
 	    else
 	      strsn(j) = 1.
 	      strsp(j) = 1.
 	    end if
 
-          !! auto fertilization-nitrogen demand (non-legumes only)自动施肥-需氮量(仅限非豆类)
+          !! auto fertilization-nitrogen demand (non-legumes only)
           select case (idc(idp))
             case (4, 5, 6, 7)
-            if (auto_nstrs(j) > 0.) call anfert!当氮胁迫超过用户输入闽值时，该子程序自动应用氮和磷。
+            if (auto_nstrs(j) > 0.) call anfert
           end select
 
-          !! reduce predicted biomass due to stress on plant由于对植物的压力而减少预测生物量
+          !! reduce predicted biomass due to stress on plant
           reg = 0.
           reg = Min(strsw(j), strstmp(j), strsn(j), strsp(j), strsa(j))
           if (reg < 0.) reg = 0.
@@ -240,11 +238,11 @@
 
           if (bio_targ(j) > 1.e-2) then
             bioday = bioday * (bio_targ(j) - bio_ms(j)) / 
-     &                                         bio_targ(j)!5-88
+     &                                         bio_targ(j)
             reg = 1.
           end if
  
-          bio_ms(j) = bio_ms(j) + bioday * reg!5-86
+          bio_ms(j) = bio_ms(j) + bioday * reg
           if (idc(idp) == 7 .and. igrotree(j) == 0) then
             if (mat_yrs(idp) > 0) then
               rto = float(curyr_mat(j)) / float(mat_yrs(idp))
@@ -265,7 +263,7 @@
           !!add by zhang
           !!============          
           
-          !! calculate fraction of total biomass that is in the roots计算根中总生物量的分数
+          !! calculate fraction of total biomass that is in the roots
           rwt(j) = rsr1(idp) -(rsr1(idp) - rsr2(idp)) * phuacc(j)
 
           f = 0.
@@ -275,14 +273,14 @@
           ff = f - laimxfr(j)
           laimxfr(j) = f
 
-          !! calculate new canopy height计算新冠高度
+          !! calculate new canopy height
           if (idc(idp) == 7) then
             cht(j) = rto * chtmx(idp)
           else
             cht(j) = chtmx(idp) * Sqrt(f)
           end if
 
-          !! calculate new leaf area index计算新叶面积指数
+          !! calculate new leaf area index
           if (phuacc(j) <= dlai(idp)) then
             laimax = 0.
             deltalai = 0.
@@ -334,7 +332,7 @@
 	  else                                                                             !! Modified by Cibin to include DLAI>1
 		if (dlai(idp) > 1.) then
 		 if (phuacc(j) > dlai(idp)) then
-            laiday(j) = olai(j) * (1. - (phuacc(j) - dlai(idp)) /                    !! Modified by Cibin to include DLAI>1
+            laiday(j) = olai(j) * (1. - (phuacc(j) - dlai(idp)) /             &        !! Modified by Cibin to include DLAI>1
      &                               (1.2 - dlai(idp)))								   !! Modified by Cibin to include DLAI>1
 	     endif
 	    endif

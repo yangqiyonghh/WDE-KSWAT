@@ -113,8 +113,8 @@
 
       use parm
 
-      character (len=80) :: titldum,luse
-      integer :: eof,aa,bb
+      character (len=80) :: titldum
+      integer :: eof
       real :: xm, sin_sl, epcohru, escohru
 
       
@@ -125,46 +125,6 @@
       
       do
       read (108,5100) titldum
-      aa=index(titldum,"Luse:")+5
-      bb=index(titldum(aa:)," ")+aa-1
-      luse=titldum(aa:bb)
-      if (luse=="AGRL")karst_hru(ihru)=2! ݵ     hru
-      if (luse=="FRST")karst_hru(ihru)=2! ݵ     hru,
-      if (luse=="PAST")karst_hru(ihru)=2! ݵ     hru,
-      if (luse=="WATR")karst_hru(ihru)=2! ݵ     hru,
-      if (luse=="URBN")karst_hru(ihru)=2! ݵ     hru,
-      if (luse=="BARR")karst_hru(ihru)=2! ݵ     hru,
-      if (luse=="AGR1")karst_hru(ihru)=0!      hru,
-      if (luse=="FRS1")karst_hru(ihru)=0!      hru,
-      if (luse=="PAS1")karst_hru(ihru)=0!      hru,
-      if (luse=="WAT1")karst_hru(ihru)=0!      hru,
-      if (luse=="URB1")karst_hru(ihru)=0!      hru,
-      if (luse=="BAR1")karst_hru(ihru)=0!      hru,
-      
-      !1    ̼        ϶ ܶ ˮ  ʯ      ϶ ܶ ˮ
-      if (luse=="AGRL" .or. luse=="AGR5" )karst_type(ihru)=1
-      if (luse=="FRST" .or. luse=="FRS5" )karst_type(ihru)=1
-      if (luse=="PAST" .or. luse=="PAS5" )karst_type(ihru)=1
-      if (luse=="WATR" .or. luse=="WAT5" )karst_type(ihru)=1
-      if (luse=="URBN" .or. luse=="URB5" )karst_type(ihru)=1
-      if (luse=="BARR" .or. luse=="BAR5" )karst_type(ihru)=1
-      
-      !2    ̼     Ҽ   м    ϶ ܶ ˮ
-      if (luse=="AGR3" .or. luse=="AGR2" )karst_type(ihru)=2
-      if (luse=="FRS3" .or. luse=="FRS2" )karst_type(ihru)=2
-      if (luse=="PAS3" .or. luse=="PAS2" )karst_type(ihru)=2
-      if (luse=="WAT3" .or. luse=="WAT2" )karst_type(ihru)=2
-      if (luse=="URB3" .or. luse=="URB2" )karst_type(ihru)=2      
-      if (luse=="BAR3" .or. luse=="BAR2" )karst_type(ihru)=2
-      
-      !3    ̼        ϶ ܶ ˮ          ϶ ׶   ϶ˮ
-      if (luse=="AGR4")karst_type(ihru)=3
-      if (luse=="FRS4")karst_type(ihru)=3
-      if (luse=="PAS4")karst_type(ihru)=3
-      if (luse=="WAT4")karst_type(ihru)=3
-      if (luse=="URB4")karst_type(ihru)=3      
-      if (luse=="BAR4")karst_type(ihru)=3
-      
       read (108,*) hru_fr(ihru)
       read (108,*) slsubbsn(ihru)
       read (108,*) hru_slp(ihru) 
@@ -278,11 +238,9 @@
         read (108,*,iostat=eof) iwetgw(ihru)
 	exit
       end do
-     
-      !if (iwetile(ihru) <= 0) 
-      iwetile(ihru) = 0
-      !if (iwetgw(ihru) <= 0) 
-      iwetgw(ihru) = 0
+      
+      if (iwetile(ihru) <= 0) iwetile(ihru) = 0
+      if (iwetgw(ihru) <= 0) iwetgw(ihru) = 0
 
       if (n_reduc(ihru) <= 0.) n_reduc(ihru) = 300.
       if (n_lag(ihru) <= 0.) n_lag(ihru) = 0.25
@@ -292,24 +250,18 @@
 !!    compare .hru input values to .bsn input values
       if (escohru > 1.e-4) esco(ihru) = escohru
       if (epcohru > 1.e-4) epco(ihru) = epcohru
+
 !!    set default values
-      if (dep_imp(ihru) <= 0.) dep_imp(ihru) = 6000.
+      if (dep_imp(ihru) <= 0.) dep_imp(ihru) = depimp_bsn
       if (surlag(ihru) <= 0.) surlag(ihru) = surlag_bsn 
-      !if (cdn(ihru) <= 0.) 
-      cdn(ihru) = cdn_bsn
-      !if (nperco(ihru) <= 0.)
-      nperco(ihru) = 0.20
-      !if (cmn(ihru) <= 0.) 
-      cmn(ihru) = 0.0003
-      !if (phoskd(ihru) <= 0.) 
-      phoskd(ihru) = 175.0
-      !if (psp(ihru) <= 0.) 
-      psp(ihru) = 0.40
-      !if (sdnco(ihru) <= 0.)
-      sdnco(ihru) = sdnco_bsn
+      if (cdn(ihru) <= 0.) cdn(ihru) = cdn_bsn
+      if (nperco(ihru) <= 0.) nperco(ihru) = nperco_bsn
+      if (cmn(ihru) <= 0.) cmn(ihru) = cmn_bsn
+      if (phoskd(ihru) <= 0.) phoskd(ihru) = phoskd_bsn
+      if (psp(ihru) <= 0.) psp(ihru) = psp_bsn
+      if (sdnco(ihru) <= 0.) sdnco(ihru) = sdnco_bsn
 !New and modified parameters D. Moriasi 4/8/2014
-      !if (r2adj(ihru) <= 0.)
-      r2adj(ihru) = r2adj_bsn
+      if (r2adj(ihru) <= 0.) r2adj(ihru) = r2adj_bsn
       if (r2adj(ihru) > 0.95) r2adj(ihru) = 0.95
 !! comment the following line for the hru_fraction data !!
       if (hru_fr(ihru) <= 0.) hru_fr(ihru) = .0000001

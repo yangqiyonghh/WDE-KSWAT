@@ -28,7 +28,7 @@
 !!    rchrg(:)    |mm H2O        |amount of water entering shallow aquifer on
 !!                               |previous day in HRU
 !!    rchrg_dp(:) |none          |recharge to deep aquifer: the fraction of
-!!                               |root zone percolation that reaches the deep向深层含水层的补给：到达深层含水层根区渗流的分数
+!!                               |root zone percolation that reaches the deep
 !!                               |aquifer
 !!    revapmn(:)  |mm H2O        |threshold depth of water in shallow aquifer
 !!                               |required to allow revap to occur
@@ -45,9 +45,9 @@
 !!                               |HRU on current day
 !!    gwht(:)     |m             |groundwater height
 !!    gwseep      |mm H2O        |amount of water recharging deep aquifer on
-!!                               |current day in HRUHRU中当天深层含水层的补给水量
+!!                               |current day in HRU
 !!    rchrg(:)    |mm H2O        |amount of water recharging both aquifers on
-!!                               |current day in HRUHRU当日补给两含水层的水量
+!!                               |current day in HRU
 !!    revapday    |mm H2O        |amount of water moving from the shallow 
 !!                               |aquifer into the soil profile or being taken
 !!                               |up by plant roots in the shallow aquifer
@@ -59,7 +59,7 @@
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    j           |none          |HRU number
 !!    rchrg1      |mm H2O        |amount of water entering shallow aquifer on
-!!                               |previous day前一天进入浅层含水层的水量
+!!                               |previous day
 !!    rchrg_karst |mm H2O        |amount of water from secondary channels,
 !!                               |ponds, and wetlands
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
@@ -68,36 +68,32 @@
 !!    Intrinsic: Max
 
 !!    ~ ~ ~ ~ ~ ~ END SPECIFICATIONS ~ ~ ~ ~ ~ ~
-!!    revap is subtracted and rchrg is delayed (johnson, 1977)减去revap，延迟rchrg
+!!    revap is subtracted and rchrg is delayed (johnson, 1977)
 
       use parm
 
       integer :: j
       real :: rchrg1, rchrg_karst
-      real :: xx, r2
+
       j = 0
       j = ihru
 
       rchrg1 = 0.
       rchrg_karst = 0.
       rchrg1 = rchrg(j) + rchrg_src(j)
-      if (curyr==1 .and. i==1 .and. karst_hru(j)>=1)shallst(j)=karst_hs
-      
-!! add seepage from secondary channels, ponds, and wetlands;增加二级渠道、池塘和湿地的渗流；
+
+!! add seepage from secondary channels, ponds, and wetlands;
       rchrg_karst = tloss + twlpnd + twlwet
 !! compute shallow aquifer level for current day, assumes karst losses 
 !! infiltrate at the same speed as what goes through the soil profile.
-      if (karst_hru(j)>=1)sepbtm(j) =Q_karst_S(j)
-      if (karst_hru(j)>=1)gw_delaye(j)=Exp(-gw_karst_delaye)
-      if (karst_hru(j)>=1)alpha_bfe(j)=Exp(-gw_alpha_bfe)
       rchrg(j) = 0.
       rchrg(j) = (1.-gw_delaye(j)) * (sepbtm(j) + gwq_ru(j) +           
      &                             rchrg_karst) + gw_delaye(j) * rchrg1
       if (rchrg(j) < 1.e-6) rchrg(j) = 0.
       gwq_ru(j) = 0.
-      
-!! compute deep aquifer level for day计算一天的深层含水层水位
-      gwseep = rchrg(j) * rchrg_dp(j)!式子2-134
+
+!! compute deep aquifer level for day
+      gwseep = rchrg(j) * rchrg_dp(j)
       deepst(j) = deepst(j) + gwseep
 
       shallst(j) = shallst(j) + (rchrg(j) - gwseep)
@@ -105,91 +101,30 @@
      &    / (800. * gw_spyld(j) * alpha_bf(j) + 1.e-6)
       gwht(j) = Max(1.e-6, gwht(j))
 
-      
-      if (gw_karst_hru(inum1)==1 .and. karst_hru(j)>=1)then
-          
-          if (curyr==1 .and. i==1)karst_FM_height(j)=karst_hf
-          karst_FM_height(j)=karst_FM_height(j)+Q_karst_F(j)          
-          if (karst_FM_height(j)>shallst(j) )then
-          
-              karst_sc(j)=max(k_sc*(karst_FM_height(j)-shallst(j) )**alpha_sc,0.010)
-              !karst_sc(j)=min(karst_sc(j),0.5*(karst_FM_height(j)-shallst(j)))
-              if (karst_sc(j)>karst_FM_height(j))then
-                  karst_sc(j)=karst_FM_height(j)
-                  shallst(j)=shallst(j)+karst_sc(j)
-              else
-                  shallst(j)=shallst(j)+karst_sc(j)
-                  
-              endif
-              Q_karst_F1(j)=max(Q_karst_F(j)-karst_sc(j),0.0)
-              Q_karst_S1(j)=max(Q_karst_S(j)+karst_sc(j),0.0)              
-              karst_sc1(j)=-1.0*karst_sc(j)
-              !if (karst_sc1(j)>100 .or. karst_sc1(j)<-100)print*,karst_sc(j),karst_sc1(j),1
-              karst_FM_height(j)=max(karst_FM_height(j)-karst_sc(j),0.0)
-          else
-
-              karst_sc(j)=max(k_sc*(shallst(j) -karst_FM_height(j))**alpha_sc,0.01)
-              !karst_sc(j)=min(karst_sc(j),0.5*(shallst(j)-karst_FM_height(j)))
-              if (karst_sc(j)>shallst(j))then
-                  shallst(j)=0.
-                  karst_sc(j)=shallst(j)
-                  
-              else
-                  shallst(j)=shallst(j)-karst_sc(j)
-                  
-              endif
-              Q_karst_F1(j)=max(Q_karst_F(j)+karst_sc(j),0.0)
-              Q_karst_S1(j)=max(Q_karst_S(j)-karst_sc(j),0.0)
-              karst_sc1(j)=1.0*karst_sc(j)
-              !if (karst_sc1(j)>100 .or. karst_sc1(j)<-100)print*,karst_sc(j),karst_sc1(j)
-              karst_FM_height(j)=karst_FM_height(j)+karst_sc(j)
-              
-          endif 
-
-              Q_karst_FM(j)=k_fm*(karst_FM_height(j))**alpha_FM
-              Q_karst_FM(j)=min(Q_karst_FM(j),karst_FM_height(j))
-
-              if (karst_FM_height(j) >= gw_karst_h2) then
-                karst_FM_height(j) = karst_FM_height(j) - Q_karst_FM(j)
-                if (karst_FM_height(j)< gw_karst_h2) then
-                 Q_karst_FM(j)= karst_FM_height(j) +Q_karst_FM(j) -gw_karst_h2
-                   karst_FM_height(j) = gw_karst_h2
-                end if
-               else
-                Q_karst_FM(j) = 0.
-               end if   
-      endif
-      
-      
-      
 !! compute groundwater contribution to streamflow for day
-      if (karst_hru(j)==0)then
       if (shallst(j) > gwqmn(j)) then
         gw_q(j) = gw_q(j) * alpha_bfe(j) + (rchrg(j) - gwseep ) *       
      &                                               (1. - alpha_bfe(j))
       else
         gw_q(j) = 0.
       end if
-      end if
-      if (karst_hru(j)>=1)gw_q(j) = gw_q(j) * alpha_bfe(j) + (rchrg(j) - gwseep ) *       
-     &                                               (1. - alpha_bfe(j))
-      !! bmp adjustmentbmp调整
+      
+      !! bmp adjustment
       gw_q(j) = gw_q(j) * bmp_flos(j)
 
-!! compute revap to soil profile/plant roots计算土壤剖面/植物根系的revap
-      revapday = gw_revap(j) * pet_day!式子2-145
+!! compute revap to soil profile/plant roots
+      revapday = gw_revap(j) * pet_day
       if (shallst(j) < revapmn(j)) then
-        revapday = 0.!式子2-146
+        revapday = 0.
       else
         shallst(j) = shallst(j) - revapday
         if (shallst(j) < revapmn(j)) then
-          revapday = shallst(j) + revapday - revapmn(j)!式子2-147
+          revapday = shallst(j) + revapday - revapmn(j)
           shallst(j) = revapmn(j)
         end if
       end if
 
 !! remove ground water flow from shallow aquifer storage
-      if (karst_hru(j)==0)then
       if (shallst(j) >= gwqmn(j)) then
         shallst(j) = shallst(j) - gw_q(j)
         if (shallst(j) < gwqmn(j)) then
@@ -198,21 +133,7 @@
         end if
        else
         gw_q(j) = 0.
-       end if
-       
-      else
+      end if
 
-      if (shallst(j) >= gw_karst_h1) then
-        shallst(j) = shallst(j) - gw_q(j)
-        if (shallst(j) < gw_karst_h1) then
-          gw_q(j) = shallst(j) + gw_q(j) -gw_karst_h1
-          shallst(j) = gw_karst_h1
-        end if
-       else
-        gw_q(j) = 0.
-       end if          
-          
-       end if
-       
       return
       end

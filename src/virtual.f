@@ -1,4 +1,4 @@
-       subroutine virtual
+      subroutine virtual
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine summarizes data for subbasins with multiple HRUs and
@@ -289,26 +289,12 @@
         sub_latq(sb) = sub_latq(sb) + latq(j) * hru_fr(j)
         sub_subp_dt(sb,:) = sub_subp_dt(sb,:) + rainsub(j,:) * hru_fr(j) !!urban modeling by J.Jeong
 
-        sub_karst_SEC_EH(sb) = sub_karst_SEC_EH(sb) +  (Q_sur_sec(j)+ Q_sur_eh(j))* hru_fr(j)
-        sub_karst_FM(sb) = sub_karst_FM(sb) + Q_karst_FM(j) * hru_fr(j)
-          epikarst_recharge(sb)=epikarst_recharge(sb)+sur_rchrg_karst(j)* hru_fr(j)
-          Aquifer_recharge(sb)=Aquifer_recharge(sb)+Q_karst_S1(j)* hru_fr(j)
-          
-          Conduct_recharge(sb)=Conduct_recharge(sb)+Q_karst_F1(j)* hru_fr(j)
-          if (gw_karst_hru(inum1)==1)then
-          Matrix_conduct_flow_exchange(sb)=Matrix_conduct_flow_exchange(sb)  +karst_sc1(j)* hru_fr(j)
-          endif
-
-        sub_sec(sb)=sub_sec(sb)+Q_sur_sec(j)* hru_fr(j)!表层岩溶带二次流
-        sub_EH(sb)=sub_EH(sb)+Q_sur_eh(j)* hru_fr(j)!表层岩溶带裂隙流
-        sub_FM(sb)=sub_FM(sb)+Q_karst_FM(j)* hru_fr(j)!管道出流
-        
-      !! 次流域平均值：城市建模的次日用水量
+      !! subbasin averages: sub-daily water for URBAN MODELING
         if (ievent>0) then
         do ii = 1, nstep  !! step Oct. 18, 2007
           
           if (bmpdrain(j)==1) then
-           !径流排入bmps的城市HRU
+           !Urban HRUs where runoff drains to bmps
             sub_ubnrunoff(sb,ii) = sub_ubnrunoff(sb,ii) 
      &         + (hhqday(ii) + ubnrunoff(ii)) * hru_fr(j) !J.Jeong
 		    if (sub_ubnrunoff(sb,ii) < 1.e-20) sub_ubnrunoff(sb,ii) = 0.
@@ -316,7 +302,7 @@
      &         + (hhsedy(j,ii) + ubntss(ii)) * hru_fr(j) !J.Jeong
 		    if (sub_ubntss(sb,ii) < 1.e-20) sub_ubntss(sb,ii) = 0.
           else
-            !不向BMP径流的城市/非城市HRU
+            !Urban/non-urban HRUs that do not make runoff to BMPs
             sub_hhqd(sb,ii) = sub_hhqd(sb,ii)  
      &         + (hhqday(ii) + ubnrunoff(ii)) * hru_fr(j)
  		      if (sub_hhqd(sb,ii) < 1.e-20) sub_hhqd(sb,ii) = 0.
@@ -423,16 +409,11 @@
 
 !! perform subbasin level operations after processing last HRU in subbasin
       if (iihru == hrutot(sb)) then
-          open(777,file="karst_flow.txt")
-          write(777,5111)sb,iyr,i,sub_karst_SEC_EH(sb),sub_karst_FM(sb),epikarst_recharge(sb),Aquifer_recharge(sb),
-     &     Conduct_recharge(sb),Matrix_conduct_flow_exchange(sb)
- 5111 format ('SUB ',i3,3x,i4,3x,i4,10x,e12.4,10x,e12.4,10x,e12.4,10x,e12.4,10x,e12.4,10x,e12.4,10x,e12.4)          
         sub_ha = 0.
         sub_ha = da_ha * sub_fr(sb)
 
         !! calculate subbasin average values for weighted parameters
         if (subfr_nowtr(sb) > 1.e-6) then
-            
             sub_snom(sb) = sub_snom(sb) / subfr_nowtr(sb)
             sub_sumfc(sb) = sub_sumfc(sb) / subfr_nowtr(sb)
             sub_sw(sb) = sub_sw(sb) / subfr_nowtr(sb)
@@ -476,13 +457,13 @@
          call distributed_bmps
         !----------------------------------------------------
           
-        !增加城市径流和非城市径流
+        !add urban runoff and non-urban runoff
          sub_hhqd(sb,1:nstep) = sub_hhqd(sb,1:nstep) 
      &         + sub_ubnrunoff(sb,1:nstep)
          sub_hhsedy(sb,1:nstep) = sub_hhsedy(sb,1:nstep) 
      &         + sub_ubntss(sb,1:nstep)
          
-          !子盆地中的地表径流路线
+          !route surface runoff in the subbasin
          hqd = 0.; hsd = 0.      !! added on Oct. 22, 2007
          do ii = 1, nstep       
             do ib = 1, itb(sb)
@@ -593,12 +574,13 @@
 
         !! sub-daily calculations
         if (ievent > 0) then
-          !!确定每日总基流
+          !! determine the daily total base flow 
           baseflw = sub_gwq(sb) + sub_latq(sb) + sub_tileq(sb)
           if (baseflw < 0.) baseflw = 0.
          
          ! Urban modeling by J.Jeong 4/23/2008
-! 根据一天的部分降雨量，日水量在一段时间内分布不均
+         ! Daily water yield is unevenly distributed over time 
+         ! based on fractional rainfall of the day
           sub_hwyld = 0.
           do ii = 1, nstep
             if(baseflw>0.1 .and. sum(precipdt)>0.1) then

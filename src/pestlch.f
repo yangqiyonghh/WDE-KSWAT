@@ -1,8 +1,9 @@
       subroutine pestlch
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
-!这个子程序计算通过每一层的农药沥滤、侧向地下水流输送的农药和地表径流
-!输送的农药。
+!!    this subroutine calculates pesticides leached through each layer,
+!!    pesticide transported with lateral subsurface flow, and pesticide
+!!    transported with surface runoff
 
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name         |units         |definition
@@ -118,21 +119,22 @@
                 co = 0.
                 if (ly == 1) then
                   cocalc = xx /                                         
-     &           (sol_prk(ly,j) + 0.5 * (qsurf + flat(ly,j)) + 1.e-6)
+     &           (sol_prk(ly,j) + percop * (qsurf + flat(ly,j)) + 1.e-6)
                 else
                   cocalc = xx / (sol_prk(ly,j) + flat(ly,j) + 1.e-6)
                 end if
                 co = Min(pst_wsol(kk) / 100., cocalc)
                
-                !!!!地表径流和侧流中农药浓度计算
+                !! calculate concentration of pesticide in surface
+                !! runoff and lateral flow
                 csurf = 0.
                 if (ly == 1) then
-                  csurf = 0.5 * co
+                  csurf = percop * co
                 else
                   csurf = co
                 end if
 
-                !! 计算农药浸出
+                !! calculate pesticide leaching
                 xx = 0.
                 xx = co * sol_prk(ly,j)
                 if (xx > sol_pst(k,j,ly)) xx = sol_pst(k,j,ly)
@@ -144,7 +146,7 @@
                   pstsol(k) = xx
                 end if
 
-                !! 计算地表径流中农药损失
+                !! calculate pesticide lost in surface runoff
                 if (ly == 1) then
                   yy = 0.
                   yy = csurf * surfq(j)
@@ -154,7 +156,7 @@
                 endif
 
 
-                !! 计算侧流中农药损失
+                !! calculate pesticide lost in lateral flow
                 yy = 0.
                 yy = csurf * flat(ly,j)
                 if (yy > sol_pst(k,j,ly)) yy = sol_pst(k,j,ly)

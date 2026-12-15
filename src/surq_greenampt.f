@@ -7,15 +7,15 @@
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-!!    idt         |minutes       |length of time step used to report用于报告的时间步长长度
+!!    idt         |minutes       |length of time step used to report
 !!                               |precipitation data for sub-daily modeling
 !!    ihru        |none          |HRU number
 !!    iyr         |year          |year being simulated (eg 1980)
-!!    nstep       |none          |max number of time steps per day每天的最大时间步数,24
+!!    nstep       |none          |max number of time steps per day
 !!    newrti(:)   |mm/hr         |infiltration rate for last time step from the
 !!                               |previous day
-!!    nstep       |none          |number of rainfall time steps for day,24
-!!    precipdt(:) |mm H2O        |precipitation for the time step during day时间步长的降水量
+!!    nstep       |none          |number of rainfall time steps for day
+!!    precipdt(:) |mm H2O        |precipitation for the time step during day
 !!    sol_k(1,:)  |mm/hr         |saturated hydraulic conductivity of 1st soil
 !!                               |layer
 !!    sol_por(:,:)|none          |total porosity of soil layer expressed as a
@@ -33,10 +33,10 @@
 !!    ~ ~ ~ OUTGOING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-!!    hhqday(:)   |mm H2O        |surface runoff generated each hour of dayHRU每天每小时产生的地表径流
+!!    hhqday(:)   |mm H2O        |surface runoff generated each hour of day
 !!                               |in HRU
 !!    newrti(:)   |mm/hr         |infiltration rate for last time step from the
-!!                               |previous day前一天最后一个时间步长的渗透速率
+!!                               |previous day
 !!    surfq(:)    |mm H2O        |surface runoff for the day in HRU
 !!    swtrg(:)    |none          |rainfall event flag:
 !!                               |  0: no rainfall event over midnight
@@ -47,21 +47,21 @@
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    adj_hc      |mm/hr         |adjusted hydraulic conductivity
-!!    cuminf(:)   |mm H2O        |cumulative infiltration for day日累积渗透
+!!    cuminf(:)   |mm H2O        |cumulative infiltration for day
 !!    cumr(:)     |mm H2O        |cumulative rainfall for day
 !!    dthet       |mm/mm         |initial moisture deficit
-!!    excum(:)    |mm H2O        |cumulative runoff for day日累计径流量
-!!    exinc(:)    |mm H2O        |runoff for time step时间步长径流
-!!    f1          |mm H2O        |test value for cumulative infiltration累积渗透试验值
+!!    excum(:)    |mm H2O        |cumulative runoff for day
+!!    exinc(:)    |mm H2O        |runoff for time step
+!!    f1          |mm H2O        |test value for cumulative infiltration
 !!    j           |none          |HRU number
 !!    k           |none          |counter
 !!    kk          |hour          |hour of day in which runoff is generated
 !!    psidt       |mm            |suction at wetting front*initial moisture 
 !!                               |deficit
-!!    rateinf(:)  |mm/hr         |infiltration rate for time step时间步长的渗透速率
-!!    rintns(:)   |mm/hr         |rainfall intensity降雨强度
+!!    rateinf(:)  |mm/hr         |infiltration rate for time step
+!!    rintns(:)   |mm/hr         |rainfall intensity
 !!    soilw       |mm H2O        |amount of water in soil profile
-!!    tst         |mm H2O        |test value for cumulative infiltration累积渗透试验值
+!!    tst         |mm H2O        |test value for cumulative infiltration
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ SUBROUTINES/FUNCTIONS CALLED ~ ~ ~
@@ -91,65 +91,68 @@
        rateinf = 0.
        rintns = 0.
 
-       !! calculate effective hydraulic conductivity计算有效水力传导率
+       !! calculate effective hydraulic conductivity
        adj_hc = 0.
        adj_hc = (56.82 * sol_k(1,j) ** 0.286)          
-     &               / (1. + 0.051 * Exp(0.062 * cnday(j))) - 2.!(2-16)
+     &               / (1. + 0.051 * Exp(0.062 * cnday(j))) - 2.
        if (adj_hc <= 0.) adj_hc = 0.001
 
-       dthet = 0.!初始水分亏缺
-       if (swtrg(j) == 1) then!午夜降雨
+       dthet = 0.
+       if (swtrg(j) == 1) then
          swtrg(j) = 0
-         dthet = 0.001 * sol_por(1,j) * 0.95!(2-19)
-         rateinf(1) = newrti(j)!时间步长的渗透速率
-         newrti(j) = 0.!前一天最后一个时间步长的渗透速率
-       else!午夜无降雨
-         soilw = 0.!土壤剖面含水量
+         dthet = 0.001 * sol_por(1,j) * 0.95
+         rateinf(1) = newrti(j)
+         newrti(j) = 0.
+       else
+         soilw = 0.
          if (sol_sw(j) >= sol_sumfc(j)) then
            soilw = 0.999 * sol_sumfc(j)
          else
            soilw = sol_sw(j)
          end if
-         dthet = (1. - soilw / sol_sumfc(j)) * sol_por(1,j) * 0.95!(2-18)
-         rateinf(1) = 2000.!时间步长的渗透速率
+         dthet = (1. - soilw / sol_sumfc(j)) * sol_por(1,j) * 0.95
+         rateinf(1) = 2000.
        end if
-      !if (j==1  )print*,i,kkk,soilw
-       psidt = 0.!湿润前沿吸力初始水分不足
-       psidt = dthet * wfsh(j)!wfsh(j)润湿前沿的平均毛细吸力
+
+       psidt = 0.
+       psidt = dthet * wfsh(j)
 
        k = 1
-       rintns(1) = 60. * precipdt(2) / Real(idt)  !! urban 60./idt  NK Feb 4,08rintns降雨强度,precipdt白天时间步长的降水量,idt用于报告的时间步长长度
-        !if (j==1)print*,i,kkk,rintns(1)
-       do k = 2, nstep+1!nstep每天的最大时间步数
-         !! calculate total amount of rainfall during day for time step为时间步长计算一天的总降雨量
-         cumr(k) = cumr(k-1) + precipdt(k)!日累计降雨量
-         !! and rainfall intensity for time step和时间步长的降雨强度
+       rintns(1) = 60. * precipdt(2) / Real(idt)  !! urban 60./idt  NK Feb 4,08
+
+       do k = 2, nstep+1
+         !! calculate total amount of rainfall during day for time step
+         cumr(k) = cumr(k-1) + precipdt(k)
+         !! and rainfall intensity for time step
          rintns(k) = 60. * precipdt(k+1) / Real(idt) !!urban 60./idt NK Feb 4,08 
 
-			!! 如果渗透速率大于降雨强度，全部渗透
+         !! if rainfall intensity is less than infiltration rate
+         !! everything will infiltrate
          if (rateinf(k-1) >= rintns(k-1)) then
-           cuminf(k) = cuminf(k-1) + rintns(k-1) * Real(idt) / 60. !!urban 60./idt NK Feb 4,08日累积渗透
-           if (excum(k-1) > 0.) then!日累计径流量
-             excum(k) = excum(k-1)!
-             exinc(k) = 0.!时间步长径流
+           cuminf(k) = cuminf(k-1) + rintns(k-1) * Real(idt) / 60. !!urban 60./idt NK Feb 4,08
+           if (excum(k-1) > 0.) then
+             excum(k) = excum(k-1)
+             exinc(k) = 0.
            else
              excum(k) = 0.
              exinc(k) = 0.
            end if
           else
-          !!如果降雨强度大于入渗率，则通过连续替代找到时间步长的累积入渗
+          !! if rainfall intensity is greater than infiltration rate
+          !! find cumulative infiltration for time step by successive
+          !! substitution
            tst = 0.
-           tst = adj_hc * Real(idt) / 60.  !!urban 60./idt NK Feb 4,08累积渗透试验值
-           do!!这里进行了迭代计算，求解时间步长末的累计下渗量
-             f1 = 0.!f1累积渗透试验值
+           tst = adj_hc * Real(idt) / 60.  !!urban 60./idt NK Feb 4,08
+           do
+             f1 = 0.
              f1 = cuminf(k-1) + adj_hc * Real(idt) / 60. +             
-     &             psidt * Log((tst + psidt)/(cuminf(k-1) + psidt))!(2-15)
+     &             psidt * Log((tst + psidt)/(cuminf(k-1) + psidt))
              if (Abs(f1 - tst) <= 0.001) then
                cuminf(k) = f1
-               excum(k) = cumr(k) - cuminf(k)!日累计径流量=日累计降雨量-日累计下渗量
-               exinc(k) = excum(k) - excum(k-1)!时间步长径流=日累计径流量-前一时刻的累计径流量
+               excum(k) = cumr(k) - cuminf(k)
+               exinc(k) = excum(k) - excum(k-1)
                if (exinc(k) < 0.) exinc(k) = 0.
-               hhqday(k-1) = exinc(k)!时间步长的地表径流
+               hhqday(k-1) = exinc(k)
                exit
              else
                tst = 0.
@@ -157,14 +160,14 @@
              end if
            end do
          end if  
-          !if (j==1  .and. I==192)print*,i,kkk,k,precipdt(k),hhqday(k-1) 
+
 	   !! Urban Impervious cover 
 	   if (iurban(j)>0) then
 	     !runoff from pervious area
 	     hhqday(k-1) = hhqday(k-1) * (1.- fcimp(urblu(j))) 
 
 
-           ! LID及其上游排水区的径流（绿色屋顶、雨水花园、蓄水池和多孔路面）
+           ! runoff from a LID and its upstream drainage areas (green roof, rain garden, cistern, and porous pavement)
            if (lid_onoff(sb,urblu(j))==1) then
              lid_prec = real(precipdt(k) - abstinit)
              if (lid_prec < 0.) lid_prec = 0.
@@ -203,18 +206,18 @@
          if (ubnrunoff(k-1)<0)  ubnrunoff(k-1) = 0.
          
 	   !! daily total runoff
-	   surfq(j) = surfq(j) + hhqday(k-1) + ubnrunoff(k-1)!!!!这里将所有步长的值进行求和成日数据了，小时尺度
+	   surfq(j) = surfq(j) + hhqday(k-1) + ubnrunoff(k-1)
 
-         !! 计算新的渗透速率
-         rateinf(k) = adj_hc * (psidt / (cuminf(k) + 1.e-6) + 1.)!2-13
+         !! calculate new rate of infiltration
+         rateinf(k) = adj_hc * (psidt / (cuminf(k) + 1.e-6) + 1.)
         
       end do
-
-      if (Sum(precipdt) > 12.) then!这里是用于判断午夜是否降雨
+       
+      if (Sum(precipdt) > 12.) then
         swtrg(j) = 1
         newrti(j) = rateinf(nstep)
       end if
-      !if (j==1 .and. I==192)print*,i, precipday, surfq(j)
+
       return
  5000 format(//,'Excess rainfall calculation for day ',i3,' of year ',  
      &        i4,' for sub-basin',i4,'.',/)

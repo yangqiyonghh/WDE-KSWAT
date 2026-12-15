@@ -1,4 +1,4 @@
-       subroutine substor
+      subroutine substor
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine stores and lags lateral soil flow and nitrate
@@ -71,7 +71,7 @@
         if (bss(3,j) < 1.e-6) bss(3,j) = 0.0
         if (bss(4,j) < 1.e-6) bss(4,j) = 0.0
 
-      if (hrupest(j) == 1) then!杀虫剂的模拟
+      if (hrupest(j) == 1) then
         do k = 1, npmx
           if (pst_lag(k,3,j) < 1.e-6) pst_lag(k,3,j) = 0.0
           !MFW, 3/3/12: Modified lagged pesticide to include decay in lag

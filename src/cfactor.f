@@ -35,8 +35,8 @@
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    cklsp(:)    |
-!!    sedyld(:)   |metric tons   |水土流失造成的每日土壤损失
-!!    usle        |公吨/公顷|用USLE方程预测的日土壤损失
+!!    sedyld(:)   |metric tons   |daily soil loss caused by water erosion
+!!    usle        |metric tons/ha|daily soil loss predicted with USLE equation
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ LOCAL DEFINITIONS ~ ~ ~
@@ -46,8 +46,8 @@
 !!    j           |none          |HRU number
 !!    bio_frcov   |              |fraction of cover by biomass - adjusted for
 !!                                  canopy height
-!!    grcov_fr    |              |生物量覆盖率作为lai的函数
-!!    rsd_frcov   |              |残留物覆盖率
+!!    grcov_fr    |              |fraction of cover by biomass as function of lai
+!!    rsd_frcov   |              |fraction of cover by residue
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ SUBROUTINES/FUNCTIONS CALLED ~ ~ ~

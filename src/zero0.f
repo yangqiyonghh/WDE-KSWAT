@@ -1,5 +1,5 @@
       subroutine zero0
- 
+
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine initializes the values for some of the arrays 
 
@@ -541,7 +541,6 @@
       wshd_aamon = 0.
 !      wshddayo = 0.
       yr_skip = 0
-      RCN11=0.
 
       return
       end

@@ -37,7 +37,7 @@
           id1 = 1
       end if
       
-      rcn_sub = 1
+      rcn_sub = rcn_sub_bsn
 
 !!    Atmosperic deposition filename present in file.cio
       if (atmofile /= '             ') then
@@ -48,7 +48,7 @@
       else
       !!    no filename present in file.cio - set defaults
         rammo_sub = 0.
-	  rcn_sub = 1
+	  rcn_sub = rcn_sub_bsn
       end if
         
       select case (iatmodep)

@@ -1,4 +1,4 @@
-       subroutine rtpest
+      subroutine rtpest
       
 !!     ~ ~ ~ PURPOSE ~ ~ ~
 !!     this subroutine computes the daily stream pesticide balance
@@ -9,12 +9,12 @@
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    ch_l2(:)      |km            |length of main channel
 !!    ch_w(2,:)     |m             |average width of main channel
-!!    chpst_conc(:) |mg/(m**3)     |initial pesticide concentration in reach河道初始浓度
+!!    chpst_conc(:) |mg/(m**3)     |initial pesticide concentration in reach
 !!    chpst_koc(:)  |m**3/g        |pesticide partition coefficient between
-!!                                 |water and sediment in reach河段水沙分配系数
+!!                                 |water and sediment in reach
 !!    chpst_mix(:)  |m/day         |mixing velocity (diffusion/dispersion) for
 !!                                 |pesticide in reach
-!!    chpst_rea(:)  |1/day         |pesticide reaction coefficient in reach河段农药反应系数
+!!    chpst_rea(:)  |1/day         |pesticide reaction coefficient in reach
 !!    chpst_rsp(:)  |m/day         |resuspension velocity in reach for pesticide
 !!                                 |sorbed to sediment
 !!    chpst_stl(:)  |m/day         |settling velocity in reach for pesticide
@@ -30,7 +30,7 @@
 !!    rchwtr        |m^3 H2O       |water stored in reach at beginning of day
 !!    rnum1         |none          |fraction of overland flow
 !!    rtwtr         |m^3 H2O       |water leaving reach on day
-!!    sedpst_act(:) |m             |depth of active sediment layer in reach for农药河段活性沉积层深度
+!!    sedpst_act(:) |m             |depth of active sediment layer in reach for
 !!                                 |pesticide
 !!    sedpst_bry(:) |m/day         |pesticide burial velocity in river bed
 !!                                 |sediment
@@ -50,7 +50,7 @@
 !!    difus       |mg pst        |diffusion of pesticide from sediment to reach
 !!    reactb      |mg pst        |amount of pesticide in sediment that is lost
 !!                               |through reactions
-!!    reactw      |mg pst        |amount of pesticide in reach that is lost反应中损失农药量
+!!    reactw      |mg pst        |amount of pesticide in reach that is lost
 !!                               |through reactions
 !!    resuspst    |mg pst        |amount of pesticide moving from sediment to
 !!                               |reach due to resuspension
@@ -75,12 +75,12 @@
 !!    frsrb       |none          |fraction of pesticide in reach that is sorbed
 !!    jrch        |none          |reach number
 !!    pstin       |mg pst        |total pesticide transported into reach
-!!                               |during time step在时间步长内进入河段的农药总量
+!!                               |during time step
 !!    sedcon      |g/m^3         |sediment concentration
 !!    sedpstmass  |mg pst        |mass of pesticide in bed sediment
 !!    solpstin    |mg pst        |soluble pesticide entering reach during 
-!!                               |time step可溶性农药进入时间段到达
-!!    sorpstin    |mg pst        |sorbed pesticide entering reach during吸附农药进入时间段到达
+!!                               |time step
+!!    sorpstin    |mg pst        |sorbed pesticide entering reach during
 !!                               |time step
 !!    tday        |days          |flow duration
 !!    wtrin       |m^3 H2O       |volume of water entering reach during time
@@ -101,7 +101,7 @@
       jrch = 0
       jrch = inum1
 
-!! initialize depth of water for pesticide calculations初始化用于农药计算的水深
+!! initialize depth of water for pesticide calculations
       depth = 0.
       if (rchdep < 0.1) then
         depth = .1
@@ -109,23 +109,23 @@
         depth = rchdep
       endif
 
-!! calculate volume of active river bed sediment layer计算活跃河床泥沙层体积
+!! calculate volume of active river bed sediment layer
       bedvol = 0.
-      bedvol = ch_w(2,jrch) * ch_l2(jrch) * 1000. * sedpst_act(jrch)!泥沙体积
+      bedvol = ch_w(2,jrch) * ch_l2(jrch) * 1000. * sedpst_act(jrch)
 
-!! calculate volume of water entering reach计算入河水量
+!! calculate volume of water entering reach
       wtrin = 0.
-      wtrin = varoute(2,inum2) * (1. - rnum1)!入水量
+      wtrin = varoute(2,inum2) * (1. - rnum1)
          
-!! pesticide transported into reach during day 一天运达范围内的农药
+!! pesticide transported into reach during day
       solpstin = 0.
       sorpstin = 0.
       pstin = 0.
-      solpstin = varoute(11,inum2) * (1. - rnum1)!可溶性农药进入时间段到达
-      sorpstin = varoute(12,inum2) * (1. - rnum1)!吸附农药进入时间段到达
-      pstin = solpstin + sorpstin!在时间步长内进入河段的农药总量
+      solpstin = varoute(11,inum2) * (1. - rnum1)
+      sorpstin = varoute(12,inum2) * (1. - rnum1)
+      pstin = solpstin + sorpstin
 
-!! add pesticide drifting from HRUs in subbasin to reach增加从子流域HRUs到达的农药漂流量
+!! add pesticide drifting from HRUs in subbasin to reach
 !      if (rtwtr > 0.) then
 !        pstin = pstin + (drift(jrch) * 1.e6)
 !      else
@@ -133,13 +133,13 @@
 !     &                                                            bedvol
 !      endif
  
-      !! calculate mass of pesticide in reach计算到达农药质量
+      !! calculate mass of pesticide in reach
       chpstmass = 0.
       chpstmass = pstin + chpst_conc(jrch) * rchwtr
       
-      !! calculate mass of pesticide in bed sediment床沙中农药质量计算
+      !! calculate mass of pesticide in bed sediment
       sedpstmass = 0.
-      sedpstmass = sedpst_conc(jrch) * bedvol!河床沙体积
+      sedpstmass = sedpst_conc(jrch) * bedvol
 
       if (chpstmass + sedpstmass < 1.e-6) then
         chpst_conc(jrch) = 0.
@@ -149,22 +149,23 @@
 
 !!in-stream processes
       if (rtwtr / 86400. > 0.002) then
-        !! calculated sediment concentration计算含沙量
+        !! calculated sediment concentration
         sedcon = 0.
         sedcon = sedrch / rtwtr * 1.e6
 
-        !! calculate fraction of soluble and sorbed pesticide计算可溶性和吸附性农药分数
+        !! calculate fraction of soluble and sorbed pesticide
         frsol = 0.
         frsrb = 0.
         if (solpstin + sorpstin > 1.e-6) then
-          if (chpst_koc(jrch) > 0.) then!河段水沙分配系数
-            frsol = 1. / (1. + chpst_koc(jrch)* sedcon)!7-141农药在河道的可溶部分
+          if (chpst_koc(jrch) > 0.) then
+            frsol = 1. / (1. + chpst_koc(jrch)* sedcon)
           else
             frsol = solpstin / (solpstin + sorpstin)
           end if
           frsrb = 1. - frsol
         else
-          !!drifting pesticide is only pesticide entering and none is sorbed漂流农药只是进入农药，没有吸附
+          !!drifting pesticide is only pesticide entering
+          !!and none is sorbed
           frsol = 1.
           frsrb = 0.
         end if
@@ -172,22 +173,22 @@
         !! ASSUME POR=0.5; DENSITY=2.6E6; KD2=KD1
         fd2 = 1. / (.5 + chpst_koc(jrch))
 
-        !! calculate flow duration计算流量持续时间
+        !! calculate flow duration
          tday = 0.
          tday = rttime / 24.0
          if (tday > 1.0) tday = 1.0
          tday = 1.0
 
-        !! calculate amount of pesticide that undergoes chemical or计算到达地当日发生化学或生物降解农药量
+        !! calculate amount of pesticide that undergoes chemical or
         !! biological degradation on day in reach
         !! MFW, 3/12/12: modify decay to be 1st order
-        !! reactw = chpst_rea(jrch) * chpstmass * tday!式子7-146
-        reactw = chpstmass - (chpstmass * EXP(-1. * chpst_rea(jrch)     !式子7-146
+        !! reactw = chpst_rea(jrch) * chpstmass * tday
+        reactw = chpstmass - (chpstmass * EXP(-1. * chpst_rea(jrch)     
      &           * tday))
         chpstmass = chpstmass - reactw
 
-        !! calculate amount of pesticide that volatilizes from reach计算农药从到达地挥发量
-        volatpst = chpst_vol(jrch) * frsol * chpstmass * tday / depth!式子7-148
+        !! calculate amount of pesticide that volatilizes from reach
+        volatpst = chpst_vol(jrch) * frsol * chpstmass * tday / depth
         if (volatpst > frsol * chpstmass) then
           volatpst = frsol * chpstmass 
           chpstmass = chpstmass - volatpst
@@ -195,9 +196,9 @@
           chpstmass = chpstmass - volatpst
         end if
 
-        !! calculate amount of pesticide removed from reach by用沉降法计算到达地农药去除量
+        !! calculate amount of pesticide removed from reach by
         !! settling
-        setlpst = chpst_stl(jrch) * frsrb * chpstmass * tday / depth!式子7-152
+        setlpst = chpst_stl(jrch) * frsrb * chpstmass * tday / depth
         if (setlpst >  frsrb * chpstmass) then
           setlpst = frsrb * chpstmass
           chpstmass = chpstmass - setlpst
@@ -206,8 +207,8 @@
         end if
         sedpstmass = sedpstmass + setlpst
 
-        !! calculate resuspension of pesticide in reach计算河段农药再悬浮量
-        resuspst = chpst_rsp(jrch) * sedpstmass * tday / depth!7-164
+        !! calculate resuspension of pesticide in reach
+        resuspst = chpst_rsp(jrch) * sedpstmass * tday / depth
         if (resuspst > sedpstmass) then
           resuspst = sedpstmass
           sedpstmass = 0.
@@ -216,9 +217,9 @@
         end if
         chpstmass = chpstmass + resuspst
 
-        !! calculate diffusion of pesticide between reach and sediment农药在河道与底泥间扩散计算
+        !! calculate diffusion of pesticide between reach and sediment
         difus = chpst_mix(jrch) * (fd2 * sedpstmass - frsol *           
-     &                                         chpstmass) * tday / depth!式子7-165
+     &                                         chpstmass) * tday / depth
         if (difus > 0.) then
           if (difus > sedpstmass) then
             difus = sedpstmass
@@ -237,9 +238,9 @@
           sedpstmass = sedpstmass + Abs(difus)
         end if
 
-        !! calculate removal of pesticide from active sediment layer掩埋法去除活性沉积层中农药的计算
+        !! calculate removal of pesticide from active sediment layer
         !! by burial
-        bury = sedpst_bry(jrch) * sedpstmass / sedpst_act(jrch)!式子7-167
+        bury = sedpst_bry(jrch) * sedpstmass / sedpst_act(jrch)
         if (bury > sedpstmass) then
           bury = sedpstmass
           sedpstmass = 0.
@@ -247,7 +248,7 @@
           sedpstmass = sedpstmass - bury
         end if
 
-        !! verify that water concentration is at or below solubility确认水的浓度等于或低于溶解度
+        !! verify that water concentration is at or below solubility
         solmax = 0.
         solmax = pest_sol * (rchwtr + wtrin)
         if (solmax < chpstmass * frsol) then
@@ -256,14 +257,13 @@
         end if
         
       else   
-!!insignificant flow微不足道的流量
+!!insignificant flow
         sedpstmass = sedpstmass + chpstmass
         chpstmass = 0.
       end if
 
 !! sediment processes
-      !! calculate loss of pesticide from bed sediments by reaction沉积过程
-!!用反应法计算底泥中农药损失
+      !! calculate loss of pesticide from bed sediments by reaction
       reactb = sedpst_rea(jrch) * sedpstmass
       if (reactb > sedpstmass) then
         reactb = sedpstmass
@@ -272,7 +272,7 @@
         sedpstmass = sedpstmass - reactb
       end if
 
-!! calculate pesticide concentrations at end of day计算一天结束时农药浓度
+!! calculate pesticide concentrations at end of day
       chpst_conc(jrch) = 0.
       sedpst_conc(jrch) = 0.
       if (rchwtr + wtrin > 1.e-6) then
@@ -282,7 +282,7 @@
       end if
       sedpst_conc(jrch) = sedpstmass / bedvol
 
-!! calculate amount of pesticide transported out of reach计算运输到够不着的农药量
+!! calculate amount of pesticide transported out of reach
       if (rtwtr / 86400. > 0.002) then             !Claire, corrected to match line 151
         solpesto = chpst_conc(jrch) * frsol
         sorpesto = chpst_conc(jrch) * frsrb

@@ -1,4 +1,4 @@
-       subroutine surface
+      subroutine surface
 
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine models surface hydrology at any desired time step
@@ -56,7 +56,7 @@
 
       !! compute snow melt
       call snom
-      !if (j==1)print*,i,kkk,precipdt(:)
+
       !! output by elevation band to output.snw
       if (isnow == 1) then    
         write(115,1010) i, iyr, subnum(j), hruno(j),                   
@@ -78,7 +78,7 @@
           precipdt(ii+1) = precipdt(ii+1) + ovrlnd_dt(j,ii)
         end do
       end if
-      !if (j==1)print*,i,kkk,precipdt(:),tmx(j)
+      
       !! add irrigation from retention-irrigation ponds to soil water
       if (ri_luflg(j)==1) then
         irfr = hru_km(j)* (1.-fimp(urblu(j))) / ri_subkm(sb) 
@@ -117,23 +117,24 @@
       surfq(j) = surfq(j) + qird(j)
       qird(j) = 0.
 
-      !! !! 计算白天（qday）到达主河道的地表径流量，并存储剩余量
+      !! calculate amount of surface runoff reaching main channel during day
+      !! (qday) and store the remainder
       call surfst_h2o
 
-      !! calculate half-hour rainfall计算半小时降雨量
+      !! calculate half-hour rainfall
       if (precipday > 0.01) call alph(0)
 
       if (qday > 0.0001) then
-        !! compute peak rate - peakr in m3/s  计算洪峰速度
+        !! compute peak rate - peakr in m3/s  
         call pkq(0)  
       end if  
 
       if (qday > 0.0001 .and. peakr > 0.) then
-        !! 计算非HUMUS数据集的传输损耗
+        !! compute transmission losses for non-HUMUS datasets
         call tran
         call eiusle
 
-	!! 计算降雨和地表径流对泥沙的侵蚀
+	!! calculate sediment erosion by rainfall and overland flow
 		call ovr_sed
       end if
 
@@ -141,7 +142,7 @@
       if (surfq(j) > 1.e-6 .and. peakr > 1.e-6) call ysed(0)
 
       if (qday < 0.) qday = 0.
-      
+
 1010  format (2(i4,1x),a5,a4,1x,10f8.1)
       return
       end

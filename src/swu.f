@@ -1,10 +1,10 @@
-       subroutine swu
+      subroutine swu
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine distributes potential plant evaporation through
 !!    the root zone and calculates actual plant water use based on soil
 !!    water availability. Also estimates water stress factor.     
-	 !这个子程序通过根区分配潜在的植物蒸发量，并根据土壤水分的可用性计算实际的植物用水量。还估算了水分胁迫因子
+
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
@@ -27,7 +27,7 @@
 !!                               |0 no high water table
 !!                               |1 high water table
 !!    nro(:)      |none          |sequence number of year in rotation
-!!    phuacc(:)   |none          |fraction of plant heat units accumulated工厂累计热量单位比例
+!!    phuacc(:)   |none          |fraction of plant heat units accumulated
 !!    sol_fc(:,:) |mm H2O        |amount of water available to plants in soil
 !!                               |layer at field capacity (fc - wp water)
 !!    sol_nly(:)  |none          |number of soil layers in profile
@@ -37,7 +37,7 @@
 !!                               |saturation
 !!    sol_z(:,:)  |mm            |depth to bottom of soil layer
 !!    sol_zmx(:)  |mm            |maximum rooting depth
-!!    stsol_rd(:) |mm            |storing last soil root depth for use in harvestkillop/killop储存最后的土壤根深以用于收获
+!!    stsol_rd(:) |mm            |storing last soil root depth for use in harvestkillop/killop
 !!    ubw         |none          |water uptake distribution parameter
 !!                               |This parameter controls the amount of
 !!                               |water removed from the different soil layers
@@ -55,8 +55,6 @@
 !!                               |This variable normalizes the water uptake so
 !!                               |that the model can easily verify that uptake
 !!                               |from the different soil layers sums to 1.0
-									!吸水归一化参数这个变量使水的吸收标准化，因此模型可以很容易地验证从
-									!不同土壤层的吸收总和为1.0
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ OUTGOING VARIABLES ~ ~ ~
@@ -71,7 +69,7 @@
 !!                               |current day
 !!    strsw(:)    |none          |fraction of potential plant growth achieved
 !!                               |on the day where the reduction is caused by
-!!                               |water stress水分胁迫导致植物生长减少的当天的潜在植物生长比例
+!!                               |water stress
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ LOCAL DEFINITIONS ~ ~ ~
@@ -86,8 +84,8 @@
 !!                               |content
 !!    sum         |
 !!    sump        |
-!!    wuse(:)     |mm H2O        |water uptake by plants in each soil layer土壤各层植物的水分吸收
-!!    xx          |mm H2O        |water uptake by plants from all layers各层植物对水分的吸收
+!!    wuse(:)     |mm H2O        |water uptake by plants in each soil layer
+!!    xx          |mm H2O        |water uptake by plants from all layers
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
     
 !!    ~ ~ ~ SUBROUTINES/FUNCTIONS CALLED ~ ~ ~
@@ -106,7 +104,7 @@
 
       select case (idc(idplt(j)))
         case (1, 2, 4, 5)
-          sol_rd = 2.5 * phuacc(j) * sol_zmx(j)!式子5-31
+          sol_rd = 2.5 * phuacc(j) * sol_zmx(j)
           if (sol_rd > sol_zmx(j)) sol_rd = sol_zmx(j)
           if (sol_rd < 10.) sol_rd = 10.
         case default
@@ -125,7 +123,7 @@
         wuse = 0.
         xx = 0.
  
-!!  compute aeration stress计算通气应力
+!!  compute aeration stress
         if (sol_sw(j) > sol_sumfc(j)) then
           satco = (sol_sw(j) - sol_sumfc(j)) / (sol_sumul(j) - 
      &                                                 sol_sumfc(j))
@@ -153,24 +151,43 @@
           if (sol_rd <= 0.01) then
             sum = ep_max / uobw
           else
-            sum = ep_max * (1. - Exp(-ubw * gx / sol_rd)) / uobw!5-33
+            sum = ep_max * (1. - Exp(-ubw * gx / sol_rd)) / uobw
           end if
 
-          !! don't allow compensation for aeration stress不允许对通气压力进行补偿
+          !! don't allow compensation for aeration stress
 !          if (strsa(j) > .99) then
 !           yy = 0.
 !          else
 !            yy= sump - xx
 !          end if
-          wuse(k) = sum - sump + 1. * epco(j)!5-35
-          wuse(k) = sum - sump + (sump - xx) * epco(j)!5-35
+          wuse(k) = sum - sump + 1. * epco(j)
+          wuse(k) = sum - sump + (sump - xx) * epco(j)
           sump = sum
 
+!!! commented aeration stress out !!!
+          !! adjust uptake if sw is greater than 90% of plant available water
+          !! aeration stress
+!         yy = air_str(idplt(j))
+!         satco = 100. * (sol_st(k,j) / sol_ul(k,j) - yy) / (1. - yy)
+!         if (satco > 0.) then 
+!           strsa(j) = 1. - (1. - (satco / (satco + Exp(5.1 - .082 * 
+!    &                                                      satco))))
+!         else
+!           strsa(j) = 1.
+!         end if
+!         wuse(k) = strsa(j) * wuse(k)
+!         if (iwatable(j) > 0) then
+!           yy = sol_sumfc(j) + .08 * (sol_sumul(j) - sol_sumfc(j))
+!           yy = sol_fc(k,j) + .01 * (sol_ul(k,j) - sol_fc(k,j))
+!           if (sol_sw(j) > yy) then
+!             wuse(k) = 0.
+!           endif
+!         endif
 
-          !! adjust uptake if sw is less than 25% of plant available water如果SW小于植物可用水量的25%，调整吸收
+          !! adjust uptake if sw is less than 25% of plant available water
           reduc = 0.
           if (sol_st(k,j) < sol_fc(k,j)/4.) then
-            reduc = Exp(5. * (4. * sol_st(k,j) / sol_fc(k,j) - 1.))!式子5-36
+            reduc = Exp(5. * (4. * sol_st(k,j) / sol_fc(k,j) - 1.))
           else
             reduc = 1.
           endif
@@ -184,7 +201,7 @@
           xx = xx + wuse(k)
           end do
 
-        !! update total soil water in profile更新剖面土壤总水量
+        !! update total soil water in profile
         sol_sw(j) = 0.
         do k = 1, sol_nly(j)
           sol_sw(j) = sol_sw(j) + sol_st(k,j)

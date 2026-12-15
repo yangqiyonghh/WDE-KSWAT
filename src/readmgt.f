@@ -359,7 +359,7 @@
       if (irrsc(ihru) <= 0) irrsc(ihru) = 5
       if (irrno(ihru) <= 0) irrno(ihru) = ihru
       if (flowfr(ihru) <= 0.) flowfr(ihru) = 1.0
-      if (ddrain(ihru) < 1.e-6) ddrain(ihru) = 0.0
+      if (ddrain(ihru) < 1.e-6) ddrain(ihru) = ddrain_bsn
       if (ddrain(ihru) > .001) then 
       if (tdrain(ihru) <= .001) tdrain(ihru) = 24.
       if (gdrain(ihru) <= .001) gdrain(ihru) = 96.

@@ -1,4 +1,4 @@
-       subroutine sim_initday
+      subroutine sim_initday
 
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine initialized arrays at the beginning of the day
@@ -246,30 +246,6 @@
 	sub_emit_c_d=0.
 	sub_soc_d	=0.
 	sub_rspc_d =0.
-      
-      
-      !!    
-      Q_sur_sec=0.
-      Q_sur_eh=0.
-      !Q_karst_S=0.
-      Q_karst_F=0.
-      Q_karst_FM=0.
-      karst_sc=0.
-      karst_sc1=0.
-      sub_karst_SEC_EH=0.
-      sub_karst_FM=0.
-      epikarst_recharge=0.
-      Aquifer_recharge=0.
-      Conduct_recharge=0.
-      Matrix_conduct_flow_exchange=0.
-      Q_karst_S1=0.
-      Q_karst_F1=0.
-      
-      
-      
-      
-      
-      !!    
       !!add by zhang
       !!==========================
 	

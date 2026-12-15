@@ -1,4 +1,4 @@
-       subroutine ysed(iwave)
+      subroutine ysed(iwave)
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine predicts daily soil loss caused by water erosion
@@ -26,7 +26,7 @@
 !!    sub_km(:)   |km^2          |area of subbasin in square kilometers
 !!    sub_qd(:)   |mm H2O        |surface runoff loading from subbasin for day
 !!    surfq(:)    |mm H2O        |surface runoff for the day in HRU
-!!    usle_ei     |100(ft-tn in)/(acre-hr)|USLE降雨侵蚀指数
+!!    usle_ei     |100(ft-tn in)/(acre-hr)|USLE rainfall erosion index
 !!    usle_mult(:)|none          |product of USLE K,P,LS,exp(rock)
 !!    wcklsp(:)   |
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
@@ -84,7 +84,7 @@
       else
         !! HRU sediment calculations
         sedyld(j) = (surfq(j) * peakr * 1000. * hru_km(j)) ** .56       
-     &                                                        * cklsp(j)!式子4-1
+     &                                                        * cklsp(j)
       end if
 
       if (isproj == 2) then
@@ -93,7 +93,7 @@
 
       if (sedyld(j) < 0.) sedyld(j) = 0.
 
-      !!调整产沙量以保护积雪
+      !!adjust sediment yield for protection of snow cover
       if (sno_hru(j) > 0.) then
         if (sedyld(j) < 1.e-6) sedyld(j) = 0.0
       else if (sno_hru(j) > 100.) then
@@ -105,15 +105,15 @@
       !! bmp adjustment
       sedyld(j) = sedyld(j) * bmp_sed(j)
       
-	!!产沙粒度分布
+	!!Particle size distribution of sediment yield
 	  sanyld(j) = sedyld(j) * det_san(j)    !! Sand yield
 	  silyld(j) = sedyld(j) * det_sil(j)    !! Silt yield
 	  clayld(j) = sedyld(j) * det_cla(j)    !! Clay yield
 	  sagyld(j) = sedyld(j) * det_sag(j)    !! Small Aggregate yield
 	  lagyld(j) = sedyld(j) * det_lag(j)    !! Large Aggregate yield
 
-      !! 使用usle计算侵蚀（写入输出进行比较）
-      usle = 1.292 * usle_ei * cklsp(j) / 11.8!式子4-1为啥
+      !! compute erosion with usle (written to output for comparison)
+      usle = 1.292 * usle_ei * cklsp(j) / 11.8
 
       return
       end

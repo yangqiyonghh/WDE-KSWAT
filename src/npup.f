@@ -127,7 +127,7 @@
 
         upmx = 0.
         uapl = 0.
-        upmx = uapd * (1. - Exp(-20 * gx / sol_rd)) / uobp
+        upmx = uapd * (1. - Exp(-p_updis * gx / sol_rd)) / uobp
         uapl = Min(upmx - pplnt(j), sol_solp(l,j))
         pplnt(j) = pplnt(j) + uapl
         sol_solp(l,j) = sol_solp(l,j) - uapl

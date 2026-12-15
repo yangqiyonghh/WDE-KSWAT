@@ -1,7 +1,10 @@
       subroutine hydroinit 
 
 !!    ~ ~ ~ PURPOSE ~ ~ ~
-!!    该子程序计算与流域水文相关的变量：子流域的集中时间、滞后地表径流、峰值径流率方程的系数和横向流行进时间。
+!!    This subroutine computes variables related to the watershed hydrology:
+!!    the time of concentration for the subbasins, lagged surface runoff,
+!!    the coefficient for the peak runoff rate equation, and lateral flow travel
+!!    time.
 
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~1
 !!    name        |units         |definition
@@ -22,7 +25,7 @@
 !!    hru_sub(:)  |none          |subbasin in which HRU is located
 !!    lat_ttime(:)|days          |lateral flow travel time
 !!   tile_ttime(:)|none          |Exponential of the tile flow travel time
-!!    ldrain(:)   |none          |soil layer where drainage tile is located排水砖所在的土层
+!!    ldrain(:)   |none          |soil layer where drainage tile is located
 !!    nhru        |none          |number of HRUs in watershed
 !!    ov_n(:)     |none          |Manning's "n" value for overland flow
 !!    slsoil(:)   |m             |slope length for lateral subsurface flow
@@ -52,10 +55,10 @@
 !!                               |subbasin outlet
 !!    lat_ttime(:)|none          |Exponential of the lateral flow travel time
 !!   tile_ttime(:)|none          |Exponential of the tile flow travel time
-!!    sub_tc(:)   |hr            |time of concentration for subbasin次盆地集中时间
+!!    sub_tc(:)   |hr            |time of concentration for subbasin
 !!    t_ov(:)     |hr            |time for flow from farthest point in subbasin
-!!                               |to enter a channel从子盆地最远点流入河道的时间
-!!    tconc(:)    |hr            |time of concentration for HRUHRU集中时间
+!!                               |to enter a channel
+!!    tconc(:)    |hr            |time of concentration for HRU
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ 
 
 !!    ~ ~ ~ LOCAL DEFINITIONS ~ ~ ~
@@ -64,7 +67,7 @@
 !!    j           |none          |counter
 !!    l           |none          |counter
 !!    scmx        |mm/hr         |maximum soil hydraulic conductivity
-!!    t_ch        |hr            |time for flow entering the farthest upstream 水流进入最远上游河道到达底池出水口的时间
+!!    t_ch        |hr            |time for flow entering the farthest upstream 
 !!                               |channel to reach the subbasin outlet
 !!    xx          |none          |variable to hold calculation result
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ 
@@ -83,18 +86,18 @@
       do j = 1, nhru
 
 !! subbasin !!
-!!   计算集中时间（陆上和航道时间之和）
+!!    compute time of concentration (sum of overland and channel times)
         t_ch = 0
-        t_ov(j) = .0556 * (slsubbsn(j)*ov_n(j)) ** .6 / hru_slp(j) ** .3!式子2-25
+        t_ov(j) = .0556 * (slsubbsn(j)*ov_n(j)) ** .6 / hru_slp(j) ** .3
         t_ch = .62 * ch_l1(j) * ch_n(1,hru_sub(j)) ** .75 /             
      &      ((da_km * sub_fr(hru_sub(j)))**.125 *                       
-     &                                         ch_s(1,hru_sub(j))**.375)!式子2-33
+     &                                         ch_s(1,hru_sub(j))**.375)
         sub_tc(hru_sub(j)) = t_ov(j) + t_ch
 !! end subbasin !!
 
 
 !! HRU !!
-!!    计算集中时间（陆上和航道时间之和）
+!!    compute time of concentration (sum of overland and channel times)
         t_ch = 0
         ch_l1(j) = ch_l1(j) * hru_dafr(j) / sub_fr(hru_sub(j))
         t_ov(j) = .0556 * (slsubbsn(j)*ov_n(j)) ** .6 / hru_slp(j) ** .3
@@ -102,49 +105,21 @@
      &              ((da_km*hru_dafr(j))**.125*ch_s(1,hru_sub(j))**.375)
         tconc(j) = t_ov(j) + t_ch
 
-          surlag_option=1
-          if (surlag_option==1)then
-!修改---------------------hru-----------------------------------------------------------------------------------
-        t_ov(j) = .2525 * (slsubbsn(j)*(ov_n(j)) ** 2 )/ hru_slp(j) !式子2-25
-        t_ch = 0.33* ch_l1(j) *(slsubbsn(j)**0.25)*(ov_n(j)**0.874)* !式子2-33            
-     &     (ch_n(1,hru_sub(j)) ** .75) /(((da_km*hru_dafr(j))**.125)*
-     &             (ch_s(1,hru_sub(j))**.375)*(hru_slp(j) **0.437))
-         tconc(j) = t_ov(j) + t_ch
-         !print*,tconc(j),j,22
-!修改-------------------------hru-----------------------------------------------------------------------------        
-!修改surlag============================================================
-        v_ov =0
-        v_ch =0
-        v_minutes =0
-        v_ov =0.0011*hru_slp(j)/(ov_n(j)**2)
-        v_ch =0.594*(hru_slp(j) **0.437)*( (da_km*hru_dafr(j))**.125)*
-     &       (ch_s(1,hru_sub(j))**.375)/((slsubbsn(j)**0.25)*
-     &                  (ov_n(j)**0.874)*(ch_n(1,hru_sub(j)) ** .75))
-        v_minutes =(v_ov+v_ch)/2
-        surlag(j) =0.87* ch_l1(j)/v_minutes
-
-!修改surlag============================================================     
-        end if        
-        
-        
-        
-!!    compute delivery ratio计算交付比率
+!!    compute delivery ratio
       rto = tconc(j) / sub_tc(hru_sub(j))
       dr_sub(j) = amin1(.95,rto ** .5)
 
 
-!!    compute fraction of surface runoff that is reaching the main channel计算到达主河道的地表径流的分数
+!!    compute fraction of surface runoff that is reaching the main channel
         if (ievent > 0) then
            brt(j) = 1. - Exp(-surlag(j) / (tconc(j) / (idt / 60.)))	!! urban modeling by J.Jeong
         else
            brt(j) = 1. - Exp(-surlag(j) / tconc(j))
         endif
-        !PRINT*, brt(j) 
-        if (brt(j)<0.3) brt(j) =0.3
         if (isproj == 2) brt(j) = 1.
         
         
-!!    compute lateral flow travel time计算横向流行程时间
+!!    compute lateral flow travel time
         if (lat_ttime(j) <= 0.) then
             scmx = 0.
             do l = 1, sol_nly(j)
@@ -167,7 +142,7 @@
             tile_ttime(j) = 0.
         end if
 
-!!    compute routing coefficients for main channel计算主信道的路由系数
+!!    compute routing coefficients for main channel
         if (ch_l2(hru_sub(j)) > 0.) call ttcoef(hru_sub(j))
         if (j == hru1(hru_sub(j))) then
           if (alpha_bnk(hru_sub(j)) <= 0.) then
@@ -180,17 +155,17 @@
 
       if (ievent > 0) then
 !!    compute unit hydrograph for computing subbasin hydrograph from direct runoff
-!计算单位过程线，用于根据直接径流计算次流域过程线
+
       do isb = 1, msub 
         ql = 0.
         sumq = 0.
 
-        tb = .5 + .6 * sub_tc(isb) + 0.0  !baseflow time, hr基本流量时间，先生
+        tb = .5 + .6 * sub_tc(isb) + tb_adj  !baseflow time, hr
 
         if (tb > 48.) tb = 48.			   !maximum 48hrs
-        tp = .375 * tb						! time to peak flow达到峰值流量的时间
+        tp = .375 * tb						! time to peak flow
 	  
-	  !! convert to time step (from hr)转换为时间步长（从小时开始）, J.Jeong March 2009
+	  !! convert to time step (from hr), J.Jeong March 2009
 	  tb = ceiling(tb * 60./ real(idt))
 	  tp = int(tp * 60./ real(idt))         
 	  
@@ -198,13 +173,13 @@
 	  if(tb==tp) tb = tb + 1
 	  itb(isb) = int(tb) 
         
-	  ! Triangular Unit Hydrograph三角形单位过程线
+	  ! Triangular Unit Hydrograph
 	  if (iuh==1) then
 	    do i = 1, itb(isb)
             xi = float(i)
- 	      if (xi < tp) then           !! rising limb of hydrograph过程线上升段
+ 	      if (xi < tp) then           !! rising limb of hydrograph
               q = xi / tp
-            else                        !! falling limb of hydrograph过程线下降段
+            else                        !! falling limb of hydrograph
               q = (tb - xi) / (tb - tp)
             end if
             q = Max(0.,q)
@@ -217,7 +192,7 @@
             uh(isb,i) = uh(isb,i) / sumq
           end do
 	  
-	  ! Gamma Function Unit Hydrograph伽马函数单位过程线
+	  ! Gamma Function Unit Hydrograph
 	  elseif (iuh==2) then
           i = 1; q=1.
 		do while (q>0.0001)

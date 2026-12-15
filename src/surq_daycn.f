@@ -58,13 +58,12 @@
       pb = 0.
       r2 = 25400. / cnday(j) - 254.
       bb = .2 * r2
-      !bb = wdlpq * r2
       pb = precipday - bb
 
       if (pb > 0.) then
-        !surfq(j) = pb * pb / (precipday + .8 * r2)
-        surfq(j) = pb * pb / (precipday +(1-surf_Ia) * r2)        
+        surfq(j) = pb * pb / (precipday + .8 * r2)
       end if
+
 
       if (iurban(j) > 0) then
         r2 = 0.
@@ -73,13 +72,10 @@
         surfqimp = 0.
         cnimp = 98.
         r2 = 25400. / cnimp - 254.
-        !bb = .2 * r2
-          bb = surf_Ia * r2        
+        bb = .2 * r2
         pb = precipday - bb
-        
         if (pb > 0.) then
-          !surfqimp = pb * pb / (precipday + .8 * r2)
-        surfq(j) = pb * pb / (precipday +(1-surf_Ia) * r2)               
+          surfqimp = pb * pb / (precipday + .8 * r2)
         end if
         surfq(j) = surfq(j) * (1. - fcimp(urblu(j))) +                  
      &                                        surfqimp * fcimp(urblu(j))

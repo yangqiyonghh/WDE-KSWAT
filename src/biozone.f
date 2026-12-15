@@ -7,7 +7,7 @@
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name             |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-!!    bio_bd(:)        |kg/sm^3        |density of biomass 
+!!    bio_bd(:)        |kg/m^3        |density of biomass 
 !!    bio_bod(:)       |kg/ha         |BOD concentration in biozone
 !!    biom(:)          |kg/ha         |biomass of live bacteria in biozone       
 !!    bz_thk(:)        |mm            |thickness of biozone                    
@@ -146,7 +146,7 @@
 	qsrf = 0
 	
 	!temperature correctioin factor for bacteria growth/dieoff (Eppley, 1972)
-	ctmp = 1.07 ** (sol_tmp(bz_lyr,j) - 20.) 
+	ctmp = thbact ** (sol_tmp(bz_lyr,j) - 20.) 
 
 	! initial water volume
 	qi = (sol_st(bz_lyr,j)+sol_prk(bz_lyr-1,j)+qstemm(j)) * bza * 10. !m3

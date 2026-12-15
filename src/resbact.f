@@ -7,7 +7,7 @@
 !!    name             |units       |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    inum1            |none        |reservoir number
-!!    inum2            |noneq        |inflow hydrograph storage location number
+!!    inum2            |none        |inflow hydrograph storage location number
 !!    res_bactlp(:)    |# cfu/100ml |less persistent bacteria stored in 
 !!                                  |reservoir
 !!    res_bactp(:)     |# cfu/100ml |persistent bacteria stored in reservoir
@@ -81,9 +81,9 @@
      &                                       + res_bactlp(jres) * reswtr
 
       !! compute bacteria die-off
-      totbactp = totbactp * Exp(-Theta(0.0,1.07,wtmp))
+      totbactp = totbactp * Exp(-Theta(wdpres,thbact,wtmp))
       totbactp = Max(0., totbactp)
-      totbactlp = totbactlp * Exp(-Theta(0.0,1.07,wtmp))
+      totbactlp = totbactlp * Exp(-Theta(wdlpres,thbact,wtmp))
       totbactlp = Max(0., totbactlp)
 
       !! new concentration

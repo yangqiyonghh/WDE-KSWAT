@@ -153,8 +153,8 @@
       if (tc_bnk(irch) <= 0.) tc_bnk(irch)=0. !! Critical shear stress (N.m^2)
       if (tc_bed(irch) <= 0.) tc_bed(irch)=0. !! Critical shear stress (N.m^2)
       if (prf(irch) <= 0.) prf(irch) = prf_bsn
-      if (spcon(irch) <= 0.) spcon(irch) = 0.0001
-      if (spexp(irch) <= 0.) spexp(irch) = 1
+      if (spcon(irch) <= 0.) spcon(irch) = spcon_bsn
+      if (spexp(irch) <= 0.) spexp(irch) = spexp_bsn
 
       if (ch_eqn(irch) <= 0) then
         ch_eqn(irch)=0 !! SWAT Default sediment routing routine

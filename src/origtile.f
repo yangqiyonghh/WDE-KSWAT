@@ -13,11 +13,11 @@
 !!    ~ ~ ~ OUTGOING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
-!!    qtile       |mm H2O        |drainage tile flow in soil profile for the day当天土壤剖面中的排水砖流量
+!!    qtile       |mm H2O        |drainage tile flow in soil profile for the day
 !!    sol_sw(:)   |mm H2O        |amount of water stored in the soil profile
 !!                               |on current day
 !!    sw_excess   |mm H2O        |amount of water in excess of field capacity
-!!                               |stored in soil layer on the current day当天土层中储存的超过田间容量的水量
+!!                               |stored in soil layer on the current day
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ LOCAL DEFINITIONS ~ ~ ~
@@ -38,7 +38,7 @@
       j = 0
       j = ihru
 
-!!   使用原始瓦片方程计算瓦片流量
+!!    compute tile flow using the original tile equations
 
       dmod_m = wt_shall - d
       

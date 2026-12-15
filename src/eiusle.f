@@ -34,10 +34,10 @@
 !!    pkrf        |none        |intermediate calculation
 !!    pkrf30      |mm/hr       |maximum 30-min. storm intensity
 !!    preceff     |mm H2O      |amount of rainfall impacting ground surface
-!!                             |on day in HRUHRU当天影响地面的降雨量
+!!                             |on day in HRU
 !!    xa          |none        |fraction of daily rainfall occuring during
-!!                             |half-hour of max intensity rain最大强度降雨半小时内的日降雨量
-!!    xb          |none        |intermediate calculation中间计算
+!!                             |half-hour of max intensity rain
+!!    xb          |none        |intermediate calculation
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ SUBROUTINES/FUNCTIONS CALLED ~ ~ ~
@@ -65,10 +65,10 @@
       if (preceff > 1.e-4) then
         ajp = 1. - Expo(-125. / preceff)
         xa = Atri(ab, amp_r(i_mo,hru_sub(j)), ajp, rndseed(idg(4),j))
-        xb = -2. * Log(1. - xa)!式子4-25
-        pkrf30 = 2. * preceff * xa!式子4-26
-        pkrf = xb * preceff!式子4-25
-        usle_ei = preceff * (12.1 + 8.9 * (Log10(pkrf) - .4343)) *     !式子4-21 
+        xb = -2. * Log(1. - xa)
+        pkrf30 = 2. * preceff * xa
+        pkrf = xb * preceff
+        usle_ei = preceff * (12.1 + 8.9 * (Log10(pkrf) - .4343)) *      
      &    pkrf30 / 1000.
 !    *    peakr / 10.
         if (usle_ei < 1.e-4) usle_ei = 0.

@@ -1,4 +1,4 @@
-       subroutine solt
+      subroutine solt
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine estimates daily average temperature at the bottom
@@ -159,6 +159,6 @@
 	  endif
 
       end do
-      !if (j==1)print*,sol_tmp(:,j)
+
       return
       end

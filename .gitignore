@@ -56,3 +56,8 @@ src/surq_daycn.f
 src/virtual.f
 src/zero0.f
 src/zero_karst.f
+test_project/karst_flow.txt
+test_project/karst_number.txt
+test_project/output.hru
+test_project/output.rch
+test_project/output.sub

@@ -164,7 +164,7 @@
           else
             frsol = solpstin / (solpstin + sorpstin)
           end if
-!         frsol = 1. / (1. + chpst_koc(jrch) * sedcon)!7-141
+!         frsol = 1. / (1. + chpst_koc(jrch) * sedcon)
           frsrb = 1. - frsol
         else
           !!drifting pesticide is only pesticide entering

@@ -1,17 +1,17 @@
       subroutine latsed
 
 !!    ~ ~ ~ PURPOSE ~ ~ ~
-!!    该子程序计算横向流中的输沙量
+!!    this subroutine calculates the sediment load contributed in lateral flow
 
 !!    ~ ~ ~ INCOMING VARIABLES ~ ~ ~
 !!    name        |units         |definition
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    hru_km(:)   |km^2          |area of HRU in square kilometers
 !!    ihru        |none          |HRU number
-!!    lat_sed(:)  |g/L           |sediment concentration in lateral flow侧流含沙量
+!!    lat_sed(:)  |g/L           |sediment concentration in lateral flow
 !!    latq(:)     |mm H2O        |total lateral flow in soil profile for the
 !!                               |day in HRU
-!!    sedyld(:)   |metric tons   |HRU因水土流失造成的日土壤损失
+!!    sedyld(:)   |metric tons   |daily soil loss caused by water erosion in HRU
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 
 !!    ~ ~ ~ OUTGOING VARIABLES ~ ~ ~
@@ -35,9 +35,9 @@
       j = 0
       j = ihru
 
-      !! 更新侧流泥沙的产沙量
+      !! update sediment yield for sediment in lateral flow
       sedyld(j) = sedyld(j) +                                           
-     &                      (latq(j) + gw_q(j)) * hru_km(j) * lat_sed(j)!式子4-29
+     &                      (latq(j) + gw_q(j)) * hru_km(j) * lat_sed(j)
       sanyld(j) = sanyld(j) +                                           
      &         (latq(j) + gw_q(j)) * hru_km(j) * lat_sed(j) * det_san(j)
       silyld(j) = silyld(j) +                                           
@@ -49,7 +49,7 @@
       lagyld(j) = lagyld(j) +                                           
      &         (latq(j) + gw_q(j)) * hru_km(j) * lat_sed(j) * det_lag(j)
 
-      !! 横向流动中的有机n和p    - by J.Jeong BREC 2011 revised 2014  
+      !! organic n and p in the lateral flow     - by J.Jeong BREC 2011 revised 2014  
       !1mm*mg/L*1000L/m3*kg/1000000mg*10m3/(ha-mm)=0.01kg/ha
       sedorgn(j) = sedorgn(j) +                                       
      &                      (latq(j) + gw_q(j)) * lat_orgn(j) / 100.

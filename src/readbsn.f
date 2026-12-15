@@ -385,19 +385,18 @@
       wwqfile = ""
       numlu=1
 
-     
 !! read basin parameters
       do
       read (103,1000) titldum
       read (103,1000) titldum
       read (103,1000) titldum
-      read (103,*) sftmp!    
-      read (103,*) smtmp!    
-      read (103,*) smfmx!    
-      read (103,*) smfmn!    
-      read (103,*) timp!    
-      read (103,*) snocovmx!    
-      read (103,*) sno50cov!    
+      read (103,*) sftmp
+      read (103,*) smtmp
+      read (103,*) smfmx
+      read (103,*) smfmn
+      read (103,*) timp
+      read (103,*) snocovmx
+      read (103,*) sno50cov
       read (103,*) ipet
       read (103,1000) petfile
       read (103,*) escobsn
@@ -410,39 +409,39 @@
       read (103,*) surlag_bsn
       read (103,*) adj_pkr
       read (103,*) prf_bsn
-      read (103,*) spcon_bsn!    
-      read (103,*) spexp_bsn!    
+      read (103,*) spcon_bsn
+      read (103,*) spexp_bsn
       read (103,1000) titldum
-      read (103,*) RCN11!    
-      read (103,*) cmn_bsn!    
-      read (103,*) n_updis!    
-      read (103,*) p_updis!    
-      read (103,*) nperco_bsn!    
-      read (103,*) pperco_bsn!    
-      read (103,*) phoskd_bsn!    
-      read (103,*) psp_bsn!    
-      read (103,*) rsdco!    
+      read (103,*) rcn_sub_bsn
+      read (103,*) cmn_bsn
+      read (103,*) n_updis
+      read (103,*) p_updis
+      read (103,*) nperco_bsn
+      read (103,*) pperco_bsn
+      read (103,*) phoskd_bsn
+      read (103,*) psp_bsn
+      read (103,*) rsdco
       read (103,1000) titldum
-      read (103,*) percop!    
+      read (103,*) percop
       read (103,1000) titldum
       read (103,*) isubwq
       read (103,1000) titldum
-      read (103,*) wdpq! !    
-      read (103,*) wgpq! !    
-      read (103,*) wdlpq! !δ    
-      read (103,*) wglpq! !δ    
-      read (103,*) wdps! !δ  
-      read (103,*) wgps! !δ  
-      read (103,*) wdlps! !δ  
-      read (103,*) wglps! !δ  
-      read (103,*) bactkdq! !δ  
-      read (103,*) thbact! !δ  
-      read (103,*) wof_p! !δ  
-      read (103,*) wof_lp! !δ  
-      read (103,*) wdpf! !δ  
-      read (103,*) wgpf! !δ  
-      read (103,*) wdlpf! !δ  
-      read (103,*) wglpf! !δ  
+      read (103,*) wdpq
+      read (103,*) wgpq
+      read (103,*) wdlpq
+      read (103,*) wglpq
+      read (103,*) wdps
+      read (103,*) wgps
+      read (103,*) wdlps
+      read (103,*) wglps
+      read (103,*) bactkdq
+      read (103,*) thbact
+      read (103,*) wof_p
+      read (103,*) wof_lp
+      read (103,*) wdpf
+      read (103,*) wgpf
+      read (103,*) wdlpf
+      read (103,*) wglpf
       read (103,1001) ised_det
       read (103,1000) titldum
       read (103,*) irte
@@ -456,43 +455,43 @@
       read (103,*) evrch
       read (103,*) irtpest
       read (103,*) icn
-      read (103,*) cncoef! !δ  
-      read (103,*) cdn_bsn! !δ  
-      read (103,*) sdnco_bsn !δ  
-      read (103,*) bact_swf! !δ  
-      read (103,*,iostat=eof) bactmx! !δ  
+      read (103,*) cncoef
+      read (103,*) cdn_bsn
+      read (103,*) sdnco_bsn
+      read (103,*) bact_swf
+      read (103,*,iostat=eof) bactmx
       if (eof < 0) exit
-      read (103,*,iostat=eof) bactminlp!! !δ  
+      read (103,*,iostat=eof) bactminlp
       if (eof < 0) exit
-      read (103,*,iostat=eof) bactminp!! !δ  
+      read (103,*,iostat=eof) bactminp
       if (eof < 0) exit
-      read (103,*,iostat=eof) wdlprch!! !δ  
+      read (103,*,iostat=eof) wdlprch
       if (eof < 0) exit
-      read (103,*,iostat=eof) wdprch!! !δ  
+      read (103,*,iostat=eof) wdprch
       if (eof < 0) exit
-      read (103,*,iostat=eof) wdlpres!! !δ  
+      read (103,*,iostat=eof) wdlpres
       if (eof < 0) exit
-      read (103,*,iostat=eof) wdpres!! !δ  
+      read (103,*,iostat=eof) wdpres
       if (eof < 0) exit
-      read (103,*,iostat=eof) tb_adj!! !δ  
+      read (103,*,iostat=eof) tb_adj
       if (eof < 0) exit
-      read (103,*,iostat=eof) depimp_bsn!! !δ  
+      read (103,*,iostat=eof) depimp_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) ddrain_bsn! !δ  
+      read (103,*,iostat=eof) ddrain_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) tdrain_bsn!! !δ  
+      read (103,*,iostat=eof) tdrain_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) gdrain_bsn!! !δ  
+      read (103,*,iostat=eof) gdrain_bsn
       if (eof < 0) exit
       read (103,*,iostat=eof) cn_froz
       if (eof < 0) exit
       read (103,*,iostat=eof) dorm_hr
       if (eof < 0) exit
-      read (103,*,iostat=eof) smxco  !δ  
+      read (103,*,iostat=eof) smxco  
       if (eof < 0) exit
-      read (103,*,iostat=eof) fixco!!δ  
+      read (103,*,iostat=eof) fixco
       if (eof < 0) exit
-      read (103,*,iostat=eof) nfixmx!!δ  
+      read (103,*,iostat=eof) nfixmx
       if (eof < 0) exit
       read (103,*,iostat=eof) anion_excl_bsn
       if (eof < 0) exit
@@ -502,17 +501,17 @@
       if (eof < 0) exit
       read (103,*,iostat=eof) hlife_ngw_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) rcn_sub_bsn    
+      read (103,1000,iostat=eof) titldum    
       if (eof < 0) exit
-      read (103,*,iostat=eof) bc1_bsn!!δ  
+      read (103,*,iostat=eof) bc1_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) bc2_bsn!!δ  
+      read (103,*,iostat=eof) bc2_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) bc3_bsn!!δ  
+      read (103,*,iostat=eof) bc3_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) bc4_bsn!!δ  
+      read (103,*,iostat=eof) bc4_bsn
       if (eof < 0) exit
-      read (103,*,iostat=eof) decr_min!!δ  
+      read (103,*,iostat=eof) decr_min
       if (eof < 0) exit
       read (103,*,iostat=eof) icfac
       if (eof < 0) exit
@@ -546,7 +545,7 @@
  !!   subdaily erosion modeling by Jaehak Jeong
       read (103,*,iostat=eof) titldum
       if (eof < 0) exit
-      read (103,*,iostat=eof) eros_spl!δ  
+      read (103,*,iostat=eof) eros_spl
       if (eof < 0) exit
       read (103,*,iostat=eof) rill_mult
       if (eof < 0) exit
@@ -606,30 +605,30 @@
       if (sstmaxd_bsn < 1.e-6) sstmaxd_bsn = 20. 
   !!----------------------------------------------------------------        
       if (res_stlr_co < 1.e-6) res_stlr_co = .184
-      !if (depimp_bsn < 1.e-6) depimp_bsn = 6000.
+      if (depimp_bsn < 1.e-6) depimp_bsn = 6000.
       if (bact_swf < 1.e-6) bact_swf = 0.15
       if (adj_pkr <= 0.) adj_pkr = 1.
-      !if (spcon_bsn <= 0.) spcon_bsn = .0001
-      !if (spexp_bsn <= 0.) spexp_bsn = 1.0
+      if (spcon_bsn <= 0.) spcon_bsn = .0001
+      if (spexp_bsn <= 0.) spexp_bsn = 1.0
       if (prf_bsn <= 0.) prf_bsn = 1.0
-      !if (percop <= 0.) percop = .5
-      !if (n_updis <= 0.) n_updis = 20.
-      !if (p_updis <= 0.) p_updis = 20.
-      !if (nperco_bsn <= 0.) nperco_bsn = .20
-      !if (pperco_bsn <= 0.) pperco_bsn = 10.
-      !if (rsdco <= 0.) rsdco = .05
-      !if (phoskd_bsn <= 0.) phoskd_bsn = 175.
-      !if (psp_bsn <= 0.) psp_bsn = 0.4
-      !if (cmn_bsn <= 0.) cmn_bsn = .0003
-      !if (smfmx <= 0.) smfmx = 4.5
-      !if (smfmn <= 0.) smfmn = 4.5
-      !if (timp <= 0.) timp = 1.0
-      !if (snocovmx <= 0.) snocovmx = 1.0
-      !if (sno50cov <= 0.) sno50cov = .5
+      if (percop <= 0.) percop = .5
+      if (n_updis <= 0.) n_updis = 20.
+      if (p_updis <= 0.) p_updis = 20.
+      if (nperco_bsn <= 0.) nperco_bsn = .20
+      if (pperco_bsn <= 0.) pperco_bsn = 10.
+      if (rsdco <= 0.) rsdco = .05
+      if (phoskd_bsn <= 0.) phoskd_bsn = 175.
+      if (psp_bsn <= 0.) psp_bsn = 0.4
+      if (cmn_bsn <= 0.) cmn_bsn = .0003
+      if (smfmx <= 0.) smfmx = 4.5
+      if (smfmn <= 0.) smfmn = 4.5
+      if (timp <= 0.) timp = 1.0
+      if (snocovmx <= 0.) snocovmx = 1.0
+      if (sno50cov <= 0.) sno50cov = .5
       if (surlag_bsn <= 0.) surlag_bsn = 4.
       if (evrch <= 0.) evrch = 0.6
-      !if (bactkdq <= 0.) bactkdq = 75.
-      !if (thbact <= 0.) thbact = 1.07
+      if (bactkdq <= 0.) bactkdq = 75.
+      if (thbact <= 0.) thbact = 1.07
       if (msk_x <= 0.) msk_x = 0.2
       if (msk_co1 <= 0. .and. msk_co2 <= 0.) then
         msk_co1 = 0.75
@@ -640,9 +639,9 @@
       if (cncoef <= 0.) cncoef = 1.0
       if (cdn_bsn <= 0.) cdn_bsn = 1.4
       if (sdnco_bsn <= 0.) sdnco_bsn = 1.30
-      !if (bactmx <= 0.) bactmx = 10.
-      !if (bactminlp <= 0.) bactminlp = .0
-      !if (bactminp <= 0.) bactminp = 0.
+      if (bactmx <= 0.) bactmx = 10.
+      if (bactminlp <= 0.) bactminlp = .0
+      if (bactminp <= 0.) bactminp = 0.
       if (cn_froz <= 0.) cn_froz = .000862
       if (smxco <= 0.) smxco = 1.0
       if (fixco <= 0.) fixco = 0.5
@@ -653,12 +652,12 @@
       if (ch_onco_bsn <= 1.e-6) ch_onco_bsn = 0.0
       if (ch_opco_bsn <= 1.e-6) ch_opco_bsn = 0.0
       if (hlife_ngw_bsn <= 1.e-6) hlife_ngw_bsn = 5.0
-      !if (rcn_sub_bsn <= 1.e-6) rcn_sub_bsn = 1.0
-      !if (bc1_bsn <= 1.e-6) bc1_bsn = 0.1
-      !if (bc2_bsn <= 1.e-6) bc2_bsn = 0.1
-      !if (bc3_bsn <= 1.e-6) bc3_bsn = 0.02
-      !if (bc4_bsn <= 1.e-6) bc4_bsn = 0.35
-      !if (decr_min <= 1.e-6) decr_min = 0.01
+      if (rcn_sub_bsn <= 1.e-6) rcn_sub_bsn = 1.0
+      if (bc1_bsn <= 1.e-6) bc1_bsn = 0.1
+      if (bc2_bsn <= 1.e-6) bc2_bsn = 0.1
+      if (bc3_bsn <= 1.e-6) bc3_bsn = 0.02
+      if (bc4_bsn <= 1.e-6) bc4_bsn = 0.35
+      if (decr_min <= 1.e-6) decr_min = 0.01
 !!    mike van liew additions for basins.bsn
       
     ! check parameter values for urban project jaehak 9/15/09 
@@ -692,20 +691,20 @@
                        !! users are not allowed to modify the water
                        !! water uptake distribution
       uobw = 1. - exp(-ubw)
-      uobn = 1. - exp(-20.0)
-      uobp = 1. - exp(-20.0)
+      uobn = 1. - exp(-n_updis)
+      uobp = 1. - exp(-p_updis)
 
 !!    determine the shape parameters for the equation which describes area of
 !!    snow cover as a function of amount of snow
       call ascrv(.5,.95,sno50cov,.95,snocov1,snocov2)
 
 !!    calculate additional bacteria parameters
-      wp20p_plt = 0.0 - 0.0
-      wp20lp_plt = 0.0 - 0.0
-      wpq20 = 0.0 - 0.0
-      wlpq20 = 0.0 - 0.0
-      wps20 = 0.0 - 0.0
-      wlps20 = 0.0 - 0.0
+      wp20p_plt = wdpf - wgpf
+      wp20lp_plt = wdlpf - wglpf
+      wpq20 = wdpq - wgpq
+      wlpq20 = wdlpq - wglpq
+      wps20 = wdps - wgps
+      wlps20 = wdlps - wglps
 
 !!    initialize variables (may make these .bsn inputs for user adjustment
 !!    at some future time)

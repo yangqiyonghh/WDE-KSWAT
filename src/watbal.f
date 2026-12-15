@@ -1,4 +1,4 @@
-       subroutine watbal
+      subroutine watbal
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine computes the daily water balance for each HRU
@@ -78,7 +78,7 @@
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 !!    dstor       |mm H2O        |change in storage (snow, soil, shallow
 !!                               |and deep aquifers)
-!!    h2oloss     |mm H2O        |net movement of water out of system出水净流量
+!!    h2oloss     |mm H2O        |net movement of water out of system
 !!    j           |none          |HRU number
 !!    ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
 

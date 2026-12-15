@@ -279,7 +279,7 @@
         else
             decr = 0.05
         end if
-            decr = Max(0.01, decr)
+            decr = Max(decr_min, decr)
             decr = Min(decr, 1.)
             sol_rsd(k,j) = amax1(1.e-6,sol_rsd(k,j))
             rdc = decr * sol_rsd(k,j)

@@ -1,4 +1,4 @@
-       subroutine sat_excess(j1)
+      subroutine sat_excess(j1)
       
 !!    ~ ~ ~ PURPOSE ~ ~ ~
 !!    this subroutine is the master soil percolation component.
@@ -160,7 +160,7 @@
               exit
             end if
             if (ly == 1 .and. ul_excess > 0.) then
-              !! 将ul_excess添加到抑制存储，然后添加到surfq
+              !! add ul_excess to depressional storage and then to surfq
               pot_vol(j) = pot_vol(j) + ul_excess
             end if
           end do

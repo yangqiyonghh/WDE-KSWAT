@@ -124,15 +124,13 @@
         inum6 = inum6s(idum)
         inum7 = inum7s(idum)
         inum8 = inum8s(idum)
-        
+
         select case (icode)
           case (0)
             return
           case (1)
-
             call subbasin
             call print_hyd
-         
           case (2) 
             call route
             if (dtp_onoff(inum1)==1) call det_pond  !route detention pond J.Jeong feb 2010

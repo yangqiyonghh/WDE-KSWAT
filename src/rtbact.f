@@ -104,9 +104,9 @@
      &                               (1. - rnum1) + initlp * hrchwtr(ii)
 
           !! compute bacteria die-off
-          totbactp = totbactp * Exp(-Theta(0.0 / 24.,1.07,wtmp))
+          totbactp = totbactp * Exp(-Theta(wdprch / 24.,thbact,wtmp))
           totbactp = Max(0., totbactp)
-          totbactlp = totbactlp * Exp(-Theta(0.0 / 24.,1.07,wtmp))
+          totbactlp = totbactlp * Exp(-Theta(wdlprch / 24.,thbact,wtmp))
           totbactlp = Max(0., totbactlp)
 
           !! new concentration
@@ -148,9 +148,9 @@
       tday = 0.
       tday = rttime / 24.0
       if (tday > 1.0) tday = 1.0
-      totbactp = totbactp * Exp(-Theta(0.0,1.07,wtmp)*tday)
+      totbactp = totbactp * Exp(-Theta(wdprch,thbact,wtmp)*tday)
       totbactp = Max(0., totbactp)
-      totbactlp = totbactlp * Exp(-Theta(0.0,1.07,wtmp)*tday) 
+      totbactlp = totbactlp * Exp(-Theta(wdlprch,thbact,wtmp)*tday) 
       totbactlp = Max(0., totbactlp)
 
       !! new concentration

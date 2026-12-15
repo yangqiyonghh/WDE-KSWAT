@@ -211,7 +211,7 @@
         !! calculate flow in reach [m3/s]
         hsdti(ii) = Qman(hharea(ii), rhy(ii), ch_n(2,jrch),ch_s(2,jrch))
 
-        !! calculate travel time[hour]计算旅行时间[小时]
+        !! calculate travel time[hour]
         if (hsdti(ii) > 1.e-4) then
          hhtime(ii) = ch_l2(jrch) * hharea(ii) / (3.6 * hsdti(ii))
          if (hhtime(ii) < 1.) then
@@ -221,7 +221,7 @@
          end if
         end if
 
-        !! calculate transmission losses计算传输损耗
+        !! calculate transmission losses
         !! transmission losses are ignored if ch_k(2,jrch) is set to zero
         !! in .rte file
         if (hhtime(ii) < 1.) then
@@ -234,7 +234,7 @@
         rttlc = rttlc + hrttlc(ii)
 
         if (hrtwtr(ii) > 0.) then
-          !! calculate flow duration计算流量持续时间
+          !! calculate flow duration
           tbase = 0.
           tbase = hhtime(ii)
           if (tbase > 1.) tbase = 1.
@@ -276,7 +276,7 @@
 
       end do                   !! end time step loop
 
-!! calculate amount of water in channel at end of day计算一天结束时渠道中的水量
+!! calculate amount of water in channel at end of day
       if (hhstor(nstep) < 10.) then
         hrtwtr(nstep) = hrtwtr(nstep)+hhstor(nstep)
         hhstor(nstep) = 0.

@@ -95,7 +95,6 @@
       dep_chan(jrch) = 0.
 
 !! route water through reach
-
       if (ievent == 0) then
         if (irte == 0) call rtday
         if (irte == 1) call rtmusk

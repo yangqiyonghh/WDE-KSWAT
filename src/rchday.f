@@ -208,12 +208,10 @@
 	     end do
 	     endif
 	  endif
-        else
-
+      else
         if (ipdvar(1) > 0) then
           do ii = 1, itotr
             pdvr(ii) = pdvar(ipdvar(ii))
-            if (ipdvar(ii)==8)pdvr(ii)= sub_etday(j)
           end do
           if (iscen == 1 .and. isproj == 0) then
             if (icalen == 0) write (7,5000) j, subgis(j), iida,       
