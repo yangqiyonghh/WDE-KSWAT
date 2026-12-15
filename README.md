@@ -1,7 +1,10 @@
- 
-Here is the code for the WDE-KSWAT and KSWAT models (Fortran language).
+Presented herein are the complete source code of the original SWAT model and sample core codes of the WDE-KSWAT model (Fortran).
 
-The calibration and validation process is as follows: 
-1. Determine the distribution of karst features in the study area;
-2. Compile the WDE-KSWAT code using Visual Studio software to generate the executable file (WDE-KSWAT);
-3. Replace the original SWAT model with the generated WDE-KSWAT executable for parameter calibration and validation.
+The calibration and validation procedure is described below:
+
+1\. Identify the distribution of karst features across the study area;
+
+2\. Compile the modified code using Visual Studio to produce the modified swat executable;
+
+3\. Replace the default SWAT executable with the improved model executable to conduct parameter calibration and validation.
+
